@@ -34,7 +34,7 @@ jobs:
           distribution: 'temurin'
           cache: maven
       - name: Verify OpenList compatibility
-        run: mvn -B -pl ani-rss-application -am -Dtest=OpenListTaskStoreTest,OpenListUtilTest,OpenListCollectionOrganizerTest,OpenListCollectionServiceTest,OpenListUpstreamCompatibilityTest,OpenListCompletionVerifierTest,OpenListStagingCleanerTest,OpenListTaskDeletionTest,DownloadTaskDeletionTest,UpstreamBatchSubscriptionTest,OpenListRecoveryTest,OpenListOrdinaryPlanTest,UpstreamPinyinCompatibilityTest,UpstreamSubscriptionOverrideTest,UpstreamProcrastinatingTest,TorrentFilenameEncodingTest,CompletionNotificationDeliveryTest,NotificationResultTest,DownloadCompletionNotificationTest,RenameTaskNotificationTest,CompletionDispatchTest,OpenListCollectionNotificationTest,Upstream357CompatibilityTest,Upstream360NotificationTest,Upstream363LoginReminderTest -Dsurefire.failIfNoSpecifiedTests=false test
+        run: mvn -B -pl ani-rss-application -am -Dtest=OpenListTaskStoreTest,OpenListUtilTest,OpenListCollectionOrganizerTest,OpenListCollectionServiceTest,OpenListUpstreamCompatibilityTest,OpenListCompletionVerifierTest,OpenListStagingCleanerTest,OpenListTaskDeletionTest,DownloadTaskDeletionTest,UpstreamBatchSubscriptionTest,OpenListRecoveryTest,OpenListOrdinaryPlanTest,UpstreamPinyinCompatibilityTest,UpstreamSubscriptionOverrideTest,UpstreamProcrastinatingTest,TorrentFilenameEncodingTest,CompletionNotificationDeliveryTest,NotificationResultTest,DownloadCompletionNotificationTest,RenameTaskNotificationTest,CompletionDispatchTest,OpenListCollectionNotificationTest,Upstream357CompatibilityTest,Upstream360NotificationTest,Upstream363LoginReminderTest,Upstream333CompatibilityTest -Dsurefire.failIfNoSpecifiedTests=false test
       - name: Build release artifacts
         env:
           REPLACE_EXISTING_RELEASE: ${{ inputs.replace_existing_release }}
@@ -45,7 +45,7 @@ jobs:
             echo "::error::Release revision must be empty or r followed by a positive integer, for example r1"
             exit 1
           fi
-          mvn -B package -DskipTests -P windows --file pom.xml
+          mvn -B package -DskipTests --file pom.xml
           version=$(mvn help:evaluate -Dexpression=project.version -q -DforceStdout -f pom.xml)
           release_tag="v${version}-openlist"
           if [ -n "$RELEASE_REVISION" ]; then
@@ -86,7 +86,6 @@ jobs:
           fail_on_unmatched_files: true
           files: |
             ./ani-rss-application/target/ani-rss.jar
-            ./ani-rss-application/target/ani-rss.exe
       # Keep publication working if the upstream action cannot update asset metadata.
       - name: Publish Release with GitHub CLI if the upstream action fails
         if: steps.release.outcome == 'failure'
@@ -102,7 +101,7 @@ jobs:
               --target "$GITHUB_SHA" --title "ANI-RSS OpenList $release_tag" --notes-file UPDATE.md
           fi
           gh release upload "$release_tag" --repo "$GITHUB_REPOSITORY" --clobber \
-            ./ani-rss-application/target/ani-rss.jar ./ani-rss-application/target/ani-rss.exe
+            ./ani-rss-application/target/ani-rss.jar
           gh release edit "$release_tag" --repo "$GITHUB_REPOSITORY" --draft=false --latest
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4

@@ -1,6 +1,6 @@
 # 项目结构与下载流程
 
-本次整理基于 `main` 的应用版本 `3.2.63`。项目在 ANI-RSS 上游代码上维护原生 OpenList 后端，GitHub 仓库目前保留 fork 关系。维护者已持续在实际 OpenList 环境中测试，确认可正常使用。
+本次整理基于 `main` 的应用版本 `3.3.3`。项目在 ANI-RSS 上游代码上维护原生 OpenList 后端，GitHub 仓库目前保留 fork 关系。维护者已持续在实际 OpenList 环境中测试，确认可正常使用。
 
 ## 模块
 
@@ -13,7 +13,7 @@
 | `task` | RSS 检查、任务整理/通知、Bangumi 更新等循环任务，由 `TaskService` 启动 |
 | `service/DownloadService` | 订阅下载策略、下载路径、完成通知等业务逻辑 |
 | `service/CollectionService` | 上传种子的合集预览、过滤、集数和命名规则、合集下载分支 |
-| `.github/workflows` | OpenList 回归与打包、手动发布 JAR/EXE/镜像、上游仅在所有者明确要求时手动同步 |
+| `.github/workflows` | OpenList 回归与打包、手动发布 JAR 和镜像、上游仅在所有者明确要求时手动同步 |
 
 ## 普通 OpenList 下载
 
@@ -43,9 +43,9 @@ OpenList 的通用离线 API 没有种子内文件优先级，排除规则只控
 
 ```sh
 mvn -B -pl ani-rss-application -am \
-  -Dtest=OpenListTaskStoreTest,OpenListUtilTest,OpenListCollectionOrganizerTest,OpenListCollectionServiceTest,OpenListUpstreamCompatibilityTest,OpenListCompletionVerifierTest,OpenListStagingCleanerTest,OpenListTaskDeletionTest,DownloadTaskDeletionTest,UpstreamBatchSubscriptionTest,OpenListRecoveryTest,OpenListOrdinaryPlanTest,UpstreamPinyinCompatibilityTest,UpstreamSubscriptionOverrideTest,UpstreamProcrastinatingTest,TorrentFilenameEncodingTest,CompletionNotificationDeliveryTest,NotificationResultTest,DownloadCompletionNotificationTest,RenameTaskNotificationTest,CompletionDispatchTest,OpenListCollectionNotificationTest,Upstream357CompatibilityTest,Upstream360NotificationTest,Upstream363LoginReminderTest \
+  -Dtest=OpenListTaskStoreTest,OpenListUtilTest,OpenListCollectionOrganizerTest,OpenListCollectionServiceTest,OpenListUpstreamCompatibilityTest,OpenListCompletionVerifierTest,OpenListStagingCleanerTest,OpenListTaskDeletionTest,DownloadTaskDeletionTest,UpstreamBatchSubscriptionTest,OpenListRecoveryTest,OpenListOrdinaryPlanTest,UpstreamPinyinCompatibilityTest,UpstreamSubscriptionOverrideTest,UpstreamProcrastinatingTest,TorrentFilenameEncodingTest,CompletionNotificationDeliveryTest,NotificationResultTest,DownloadCompletionNotificationTest,RenameTaskNotificationTest,CompletionDispatchTest,OpenListCollectionNotificationTest,Upstream357CompatibilityTest,Upstream360NotificationTest,Upstream363LoginReminderTest,Upstream333CompatibilityTest \
   -Dsurefire.failIfNoSpecifiedTests=false test
-mvn -B package -DskipTests -P windows --file pom.xml
+mvn -B package -DskipTests --file pom.xml
 ```
 
 回归覆盖任务记录持久化、API 方法与错误处理、后台移动等待、合集多集及字幕归档、路径匹配、冲突与缺失文件、中断恢复、失效任务清理及删除失败保护、删除时中止当前下载，以及 qBittorrent 保留文件删除和上游配置兼容。
@@ -59,3 +59,5 @@ OpenList 合集独立保存通知所需的 Ani 快照，查询任务时提供给
 上游 v3.2.58–v3.2.60 新增 AstrBot 渠道及图文上传、通知管理界面和 AnimeGarden 图片接口调整。新渠道接入现有完成通知重试和持久化去重；旧渠道计算摘要时排除新增且与该渠道无关的 AstrBot 字段，以兼容已写入的成功记录。`Upstream360NotificationTest` 通过本地模拟 HTTP 服务验证文本、图片、API 失败及上传权限错误，并验证旧记录跨重启只重试失败渠道。Linux 安装/管理脚本及 docker/run.sh 补下载地址指向本 fork，脚本做语法验证，不在生产环境执行安装。
 
 上游 v3.2.61–v3.2.63 将 WASM 播放器改为打开时动态加载，并在登录用户名和密码均为默认值时显示提示。后端在脱敏前计算提示状态，设置页支持直接定位安全页签。新增 `Upstream363LoginReminderTest`，覆盖旧配置及只修改用户名或密码的判断。发布使用 Maven 的 `windows` profile 打包 JAR 和 EXE，Temurin 和 OpenJ9 构建主动拉取基础镜像。
+
+上游 v3.3.1–v3.3.3 将桌面端从 Java 主程序拆出，移除 Java 托盘、开机自启、独立 EXE/DMG 构建和系统通知渠道。新版 OpenList 合集界面继续显示整包下载与排除文件说明。内置更新检查指向 fork Release，应用版本比较忽略 OpenList 标签后缀。旧配置保留 `systemMsg` 字段供既有完成通知摘要使用，系统通知渠道正常跳过。发布继续提供 Temurin 和 OpenJ9 镜像，Release 附件为 JAR。

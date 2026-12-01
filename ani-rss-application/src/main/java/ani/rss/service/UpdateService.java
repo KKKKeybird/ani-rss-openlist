@@ -40,7 +40,7 @@ public class UpdateService {
 
             String filename = currentFile.isJar() ? "ani-rss.jar" : "ani-rss.exe";
 
-            UpdateInfo updateInfo = githubService.getUpdateInfo("wushuo894", "ani-rss", filename, version);
+            UpdateInfo updateInfo = githubService.getUpdateInfo("KKKKeybird", "ani-rss-openlist", filename, version);
 
             BeanUtil.copyProperties(updateInfo, about, "version");
         } catch (Exception e) {

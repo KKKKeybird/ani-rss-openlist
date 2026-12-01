@@ -110,11 +110,9 @@ public class NotificationConfig implements Serializable {
 
 
     /**
-     * 系统通知
+     * Retain the persisted field for completion receipt keys created before system notifications were removed.
      */
-    @Schema(description = "系统通知")
     private Boolean systemMsg;
-
 
     /**
      * telegram bot token

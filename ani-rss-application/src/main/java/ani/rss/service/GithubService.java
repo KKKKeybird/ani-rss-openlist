@@ -74,17 +74,18 @@ public class GithubService {
             return updateInfo;
         }
 
-        String latest = release.getTagName().replace("v", "");
+        String latest = release.getTagName().replaceFirst("^[Vv]", "");
+        String latestVersion = latest.replaceFirst("-openlist(?:-r[1-9][0-9]*)?$", "");
 
             /*
             禁止非跨小版本的更新
             取前两位版本号判断是允许自动更新
             */
         String reg = "^[Vv]?(\\d+\\.\\d+)";
-        boolean autoUpdate = ReUtil.get(reg, latest, 1)
+        boolean autoUpdate = ReUtil.get(reg, latestVersion, 1)
                 .equals(ReUtil.get(reg, currentVersion, 1));
 
-        boolean update = VersionComparator.INSTANCE.compare(latest, currentVersion) > 0;
+        boolean update = VersionComparator.INSTANCE.compare(latestVersion, currentVersion) > 0;
 
         updateInfo
                 .setDate(release.getPublishedAt())

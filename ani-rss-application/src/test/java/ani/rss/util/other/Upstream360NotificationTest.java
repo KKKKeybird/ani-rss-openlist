@@ -188,8 +188,10 @@ class Upstream360NotificationTest {
         assertNotEquals(astrbotKey, NotificationUtil.completionChannelKey(0, ObjectUtil.clone(astrbot).setAstrBotImage(false)));
     }
 
-    @Test void allExistingAndNewChannelTypesRemainRegistered() {
-        for (NotificationTypeEnum type : NotificationTypeEnum.values()) assertNotNull(NotificationUtil.NOTIFICATION_MAP.get(type));
+    @Test void allSupportedChannelTypesRemainRegistered() {
+        var supported = java.util.EnumSet.allOf(NotificationTypeEnum.class);
+        supported.remove(NotificationTypeEnum.SYSTEM);
+        assertEquals(supported, NotificationUtil.NOTIFICATION_MAP.keySet());
         assertEquals(AstrBotNotification.class, NotificationUtil.NOTIFICATION_MAP.get(NotificationTypeEnum.ASTRBOT));
     }
 
