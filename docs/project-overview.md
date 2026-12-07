@@ -1,6 +1,6 @@
 # 项目结构与下载流程
 
-本次整理基于 `main` 的应用版本 `3.3.3`。项目在 ANI-RSS 上游代码上维护原生 OpenList 后端，GitHub 仓库目前保留 fork 关系。维护者已持续在实际 OpenList 环境中测试，确认可正常使用。
+本次整理基于 `main` 的应用版本 `3.3.4`。项目在 ANI-RSS 上游代码上维护原生 OpenList 后端，GitHub 仓库目前保留 fork 关系。维护者已持续在实际 OpenList 环境中测试，确认可正常使用。
 
 ## 模块
 
@@ -61,3 +61,5 @@ OpenList 合集独立保存通知所需的 Ani 快照，查询任务时提供给
 上游 v3.2.61–v3.2.63 将 WASM 播放器改为打开时动态加载，并在登录用户名和密码均为默认值时显示提示。后端在脱敏前计算提示状态，设置页支持直接定位安全页签。新增 `Upstream363LoginReminderTest`，覆盖旧配置及只修改用户名或密码的判断。发布使用 Maven 的 `windows` profile 打包 JAR 和 EXE，Temurin 和 OpenJ9 构建主动拉取基础镜像。
 
 上游 v3.3.1–v3.3.3 将桌面端从 Java 主程序拆出，移除 Java 托盘、开机自启、独立 EXE/DMG 构建和系统通知渠道。新版 OpenList 合集界面继续显示整包下载与排除文件说明。内置更新检查指向 fork Release，应用版本比较忽略 OpenList 标签后缀。旧配置保留 `systemMsg` 字段供既有完成通知摘要使用，系统通知渠道正常跳过。发布继续提供 Temurin 和 OpenJ9 镜像，Release 附件为 JAR。
+
+上游 v3.3.4 在单个 RSS 内处理同集洗版时，按发布时间保留最新条目。备用 RSS 的配置缺省值改为启用，旧配置保存的开关仍生效。`OpenListUpstreamCompatibilityTest` 覆盖两种 RSS 条目顺序、缺失日期及 OpenList 旧配置的备用 RSS 开关。

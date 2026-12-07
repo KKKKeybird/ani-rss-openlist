@@ -1,8 +1,10 @@
 package ani.rss.util.other;
 
+import ani.rss.config.DefaultAniFactory;
 import ani.rss.config.DefaultConfigFactory;
 import ani.rss.entity.Ani;
 import ani.rss.entity.Config;
+import ani.rss.entity.Item;
 import ani.rss.handle.JsonReader;
 import ani.rss.handle.JsonWriter;
 import ani.rss.download.BaseDownload;
@@ -16,9 +18,12 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -98,6 +103,59 @@ class OpenListUpstreamCompatibilityTest {
             assertEquals(120, ConfigUtil.CONFIG.getOpenListDownloadTimeout());
             assertEquals(8L, ConfigUtil.CONFIG.getOpenListDownloadRetryNumber());
         });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void standbyRssDefaultsOnWhenAbsentButHonorsExplicitOff(boolean missing) throws Exception {
+        String savedConfig = missing
+                ? """
+                  {"downloadToolType":"OpenList","provider":"saved-driver"}
+                  """
+                : """
+                  {"downloadToolType":"OpenList","provider":"saved-driver","standbyRss":false}
+                  """;
+        Files.writeString(directory.resolve(ConfigUtil.FILE_NAME), savedConfig);
+
+        withFreshDefaults(() -> {
+            ConfigUtil.load();
+            assertEquals(missing, ConfigUtil.CONFIG.getStandbyRss());
+            assertEquals("OpenList", ConfigUtil.CONFIG.getDownloadToolType());
+            assertEquals("saved-driver", ConfigUtil.CONFIG.getProvider());
+        });
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {true, false})
+    void rssUsesLatestDatedReleaseForEachEpisodeRegardlessOfFeedOrder(boolean reverse) {
+        String url = "https://feed.example.test/rss";
+        var entries = List.of(
+                rssItem(2, "older", "<pubDate>2026-12-02 12:00:00</pubDate>"),
+                rssItem(1, "first", "<pubDate>2026-12-03 12:00:00</pubDate>"),
+                rssItem(2, "undated", ""),
+                rssItem(2, "newer", "<pubDate>2026-12-04 12:00:00</pubDate>")
+        );
+        String feed = "<rss><channel>" + String.join("", reverse ? entries.reversed() : entries)
+                + "</channel></rss>";
+        withFreshDefaults(() -> {
+            var ani = DefaultAniFactory.create().setTitle("Show").setSeason(1)
+                    .setBgmUrl("https://bgm.tv/subject/123")
+                    .setCustomRenameTemplateEnable(true).setCustomRenameTemplate("${title} E${episodeFormat}")
+                    .setCustomEpisode(true).setCustomEpisodeStr("EP([0-9]+)").setCustomEpisodeGroupIndex(1);
+            try (var items = mockStatic(ItemsUtil.class, invocation ->
+                    invocation.getMethod().getName().equals("getRss") ? feed : invocation.callRealMethod())) {
+                var releases = ItemsUtil.getItems(ani, url, "Group");
+                assertEquals(List.of(1.0, 2.0), releases.stream().map(Item::getEpisode).toList());
+                assertEquals(List.of("first", "newer"), releases.stream().map(Item::getInfoHash).toList());
+            }
+        });
+    }
+
+    private String rssItem(int episode, String release, String date) {
+        return """
+                <item><title>Show EP%d %s</title><guid>%s</guid>
+                <enclosure url="https://feed.example.test/%s.torrent" length="1000"/>%s</item>
+                """.formatted(episode, release, release, release, date);
     }
 
     private void withFreshDefaults(Runnable action) {
