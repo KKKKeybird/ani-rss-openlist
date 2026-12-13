@@ -3,6 +3,7 @@ package ani.rss.config;
 import ani.rss.commons.FileUtils;
 import ani.rss.entity.Config;
 import ani.rss.entity.Login;
+import ani.rss.entity.Theme;
 import ani.rss.enums.AniSortTypeEnum;
 import ani.rss.enums.BgmTokenTypeEnum;
 import ani.rss.enums.OffsetTypeEnum;
@@ -116,7 +117,7 @@ public class DefaultConfigFactory {
                 telegram.org
                 """;
         return config.setRssSleepMinutes(15)
-                .setMikanHost("https://mikanani.me")
+                .setMikanHost(AniRssProperties.current().getSources().getMikan().normalizedHost())
                 .setTmdbApi("https://api.themoviedb.org")
                 .setTmdbApiKey("")
                 .setTmdbImage("https://image.tmdb.org")
@@ -197,6 +198,8 @@ public class DefaultConfigFactory {
                 .setAutoUpdate(false)
                 .setVersion("")
                 .setBgmImageSize("medium")
+                // 默认主题不加载外部 CSS
+                .setTheme(new Theme("默认", "", "", List.of()))
                 .setCustomCss("")
                 .setCustomJs("")
                 .setCustomEpisode(false)
