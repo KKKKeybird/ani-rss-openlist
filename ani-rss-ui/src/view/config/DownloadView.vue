@@ -46,7 +46,7 @@
       <div
           class="connection-grid"
           :class="{ 'is-three-fields': props.config.downloadToolType !== 'qBittorrent' && props.config.downloadToolType !== 'Aria2' && !plugin.tokenOnly }">
-        <div class="connection-field connection-field-host">
+        <div v-if="!hasPluginHost" class="connection-field connection-field-host">
           <label class="connection-field-label">访问地址</label>
           <el-input
               v-model.trim="props.config.downloadToolHost"
@@ -91,7 +91,7 @@
         </div>
 
         <template v-else-if="plugin.tokenOnly">
-          <div class="connection-field">
+          <div v-if="!hasPluginToken" class="connection-field">
             <label class="connection-field-label">Token</label>
             <el-input v-model.trim="props.config.downloadToolPassword" show-password autocomplete="new-password"/>
           </div>
@@ -338,11 +338,19 @@ const props = defineProps(['config'])
 const plugins = ref({})
 const plugin = computed(() => plugins.value[props.config.downloadToolType]?.params || {})
 const options = computed(() => props.config.downloadPluginParams?.[props.config.downloadToolType])
+const hasPluginHost = computed(() => plugin.value.fields?.some(field => field.key === 'openlistHost'))
+const hasPluginToken = computed(() => plugin.value.fields?.some(field => field.key === 'openlistToken'))
 watch([plugin, () => props.config], ([schema]) => {
   if (!schema.fields?.length) return
   const config = props.config
   config.downloadPluginParams ??= {}
   const values = config.downloadPluginParams[config.downloadToolType] ??= {}
+  if (hasPluginHost.value && !values.openlistHost?.trim()) {
+    values.openlistHost = config.downloadToolHost
+  }
+  if (hasPluginToken.value && !values.openlistToken?.trim()) {
+    values.openlistToken = config.downloadToolPassword
+  }
   for (const field of schema.fields) {
     values[field.key] ??= field.default
   }
