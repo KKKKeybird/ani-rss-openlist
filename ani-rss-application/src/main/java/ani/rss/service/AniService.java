@@ -32,6 +32,9 @@ import java.util.*;
 @Service
 public class AniService {
     @Resource
+    private StrmLibrary strmLibrary;
+
+    @Resource
     private DownloadService downloadService;
 
     @Resource
@@ -135,6 +138,9 @@ public class AniService {
                     TorrentUtil.setSavePath(torrentsInfo, newDownloadPath);
                 }
 
+                if (strmLibrary.isMapped(downloadPath) || strmLibrary.isMapped(newDownloadPath)) {
+                    return;
+                }
                 try {
                     FileUtil.mkdir(newDownloadPath);
                     List<File> files = FileUtils.listFileList(downloadPath);
@@ -196,9 +202,11 @@ public class AniService {
                 // 删除本地视频
                 for (Ani ani : anis) {
                     String downloadPath = downloadService.getDownloadPath(ani);
-                    FileUtil.del(downloadPath);
-                    log.info("删除本地文件 {}", downloadPath);
-                    clearService.clearDir(downloadPath);
+                    if (!strmLibrary.isMapped(downloadPath)) {
+                        FileUtil.del(downloadPath);
+                        log.info("删除本地文件 {}", downloadPath);
+                        clearService.clearDir(downloadPath);
+                    }
                 }
             }
         });

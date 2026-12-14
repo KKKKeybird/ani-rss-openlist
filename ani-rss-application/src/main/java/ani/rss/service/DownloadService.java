@@ -41,6 +41,9 @@ public class DownloadService {
     private static final Map<String, Long> COMPLETION_WARNINGS = new java.util.concurrent.ConcurrentHashMap<>();
 
     @Resource
+    private StrmLibrary strmLibrary;
+
+    @Resource
     private ScrapeService scrapeService;
 
     @Resource
@@ -313,6 +316,9 @@ public class DownloadService {
             }
         }
 
+        if (strmLibrary.isMapped(downloadPath)) {
+            return;
+        }
         List<File> files = FileUtils.listFileList(downloadPath);
         for (File file : files) {
             String fileName = file.getName();
@@ -568,10 +574,14 @@ public class DownloadService {
         }
 
         String downloadPath = getDownloadPath(ani);
-        List<File> files = FileUtils.listFileList(downloadPath);
+        var sharedDirectory = strmLibrary.directory(downloadPath);
+        List<File> files = sharedDirectory.map(FileUtils::listFileList)
+                .orElseGet(() -> FileUtils.listFileList(downloadPath));
 
         if (files.stream()
-                .filter(file -> FileUtils.isVideoFormat(file.getName()))
+                .filter(file -> sharedDirectory.isPresent()
+                        ? StrmLibrary.streamUrl(file).isPresent()
+                        : FileUtils.isVideoFormat(file.getName()))
                 .anyMatch(file -> {
                     if (ova) {
                         return true;

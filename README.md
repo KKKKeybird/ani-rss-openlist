@@ -159,3 +159,14 @@ SharonNetworks 为您的业务起飞保驾护航！
 **上游 v3.2.58–v3.2.60：** 新增 AstrBot 文本/封面图文通知，优化通知管理页面及启用状态操作，更新 AnimeGarden 封面接口。新增字段不改变旧渠道的完成通知去重记录。Linux 安装脚本及启动补下载使用本 fork 的 Release，保留 OpenList 支持。
 
 **上游 v3.2.61–v3.2.63：** WASM 播放器按需加载。用户名和密码均为默认值时，登录后可从提醒进入安全设置。同步后端和前端依赖更新，继续支持原生 OpenList。
+
+### 复用媒体库的 STRM
+
+使用 OpenList 下载器时，可将现有 STRM 媒体库只读挂载到 ANI-RSS，设置
+`ANI_RSS_STRM_ROOT=/media` 和 `ANI_RSS_STRM_CLOUD_PREFIX=/115`。
+下载路径模板继续使用 OpenList 云端路径。例如 `/115/Anime/番剧/Season 01`
+会在 `/media/Anime/番剧/Season 01` 查找 STRM。ANI-RSS 用这些链接识别已下载的
+剧集，播放列表会把 HTTP(S) 地址交给播放器。
+
+STRM 由媒体库原有的发布流程维护。使用此模式时，可由 Emby 管理媒体刮削。
+已登记的 OpenList 文件仍通过下载器移动和删除。
