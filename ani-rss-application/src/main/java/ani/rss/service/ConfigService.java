@@ -66,6 +66,9 @@ public class ConfigService {
                 .setIsDefault(isDefault);
 
         // Populate the plugin form from pre-4.0 settings on the UI snapshot only.
+        if (config.getDownloadPluginParams() == null) {
+            config.setDownloadPluginParams(new java.util.LinkedHashMap<>());
+        }
         config.getDownloadPluginParams().putIfAbsent("OpenList", java.util.Map.of(
                 "provider", config.getProvider(), "timeout", config.getOpenListDownloadTimeout(),
                 "retries", config.getOpenListDownloadRetryNumber()));
