@@ -2,6 +2,7 @@ package ani.rss.entity;
 
 import ani.rss.enums.AniSortTypeEnum;
 import ani.rss.enums.BgmTokenTypeEnum;
+import com.google.gson.annotations.SerializedName;
 import ani.rss.enums.OffsetTypeEnum;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -11,6 +12,7 @@ import java.io.Serializable;
 import java.net.Proxy;
 import java.util.List;
 import java.util.Map;
+import java.util.LinkedHashMap;
 
 /**
  * 设置
@@ -52,6 +54,9 @@ public class Config implements Serializable {
     @Schema(description = "下载工具类型")
     private String downloadToolType;
 
+    @Schema(description = "下载插件自定义参数")
+    private Map<String, Object> downloadPluginParams = new LinkedHashMap<>();
+
     /**
      * 下载重试次数
      */
@@ -75,12 +80,6 @@ public class Config implements Serializable {
      */
     @Schema(description = "下载工具密码")
     private String downloadToolPassword;
-
-    /**
-     * 下载插件自定义参数
-     */
-    @Schema(description = "下载插件自定义参数")
-    private Map<String, Object> downloadPluginParams;
 
     /**
      * qb下载时，使用qb自身的保存路径配置(未下载完成的使用临时目录，复制种子文件)
@@ -559,6 +558,12 @@ public class Config implements Serializable {
     private Integer customEpisodeGroupIndex;
 
     /**
+     * OpenList driver
+     */
+    @Schema(description = "OpenList Driver")
+    private String provider;
+
+    /**
      * 添加行订阅是是否开启自动上传
      */
     @Schema(description = "新增订阅自动上传")
@@ -629,6 +634,20 @@ public class Config implements Serializable {
      */
     @Schema(description = "强制更新总集数信息")
     private Boolean forceUpdateTotalEpisodeNumber;
+
+    /**
+     * OpenList 离线超时 分钟
+     */
+    @Schema(description = "OpenList 离线超时(分钟)")
+    @SerializedName(value = "openListDownloadTimeout", alternate = "alistDownloadTimeout")
+    private Integer openListDownloadTimeout;
+
+    /**
+     * OpenList 下载重试次数
+     */
+    @Schema(description = "OpenList 下载重试次数")
+    @SerializedName(value = "openListDownloadRetryNumber", alternate = "alistDownloadRetryNumber")
+    private Long openListDownloadRetryNumber;
 
     /**
      * 设置备份
