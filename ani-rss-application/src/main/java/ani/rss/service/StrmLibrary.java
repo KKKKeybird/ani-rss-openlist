@@ -17,11 +17,14 @@ import java.util.Optional;
 public class StrmLibrary {
     private final Path root;
     private final Path cloudPrefix;
+    private final URI openListOrigin;
 
     public StrmLibrary(@Value("${ani-rss.strm-root:}") String root,
-                       @Value("${ani-rss.strm-cloud-prefix:/115}") String cloudPrefix) {
+                       @Value("${ani-rss.strm-cloud-prefix:/115}") String cloudPrefix,
+                       @Value("${ani-rss.strm-openlist-origin:}") String openListOrigin) {
         this.root = root.isBlank() ? null : Path.of(root).toAbsolutePath().normalize();
         this.cloudPrefix = Path.of(cloudPrefix).toAbsolutePath().normalize();
+        this.openListOrigin = openListOrigin.isBlank() ? null : URI.create(openListOrigin);
     }
 
     public Optional<File> directory(String cloudPath) {
@@ -44,6 +47,19 @@ public class StrmLibrary {
 
     public boolean isMapped(String path) {
         return directory(path).isPresent();
+    }
+
+    public URI browserUrl(URI stream) {
+        if (openListOrigin == null
+                || !stream.getScheme().equalsIgnoreCase(openListOrigin.getScheme())
+                || !stream.getRawAuthority().equalsIgnoreCase(openListOrigin.getRawAuthority())
+                || !stream.getRawPath().startsWith("/d/")
+                || stream.getRawQuery() == null) {
+            return stream;
+        }
+        return URI.create(stream.getScheme() + "://" + stream.getRawAuthority()
+                + "/p/" + stream.getRawPath().substring(3)
+                + "?" + stream.getRawQuery() + "&force=1");
     }
 
     public static boolean isStrm(File file) {

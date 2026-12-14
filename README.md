@@ -170,3 +170,7 @@ SharonNetworks 为您的业务起飞保驾护航！
 
 STRM 由媒体库原有的发布流程维护。使用此模式时，可由 Emby 管理媒体刮削。
 已登记的 OpenList 文件仍通过下载器移动和删除。
+
+如果 OpenList 的直链目标缺少浏览器 CORS 响应头，可设置
+`ANI_RSS_STRM_OPENLIST_ORIGIN=https://openlist.example.com`。网页播放器会通过
+这个 OpenList 实例的代理读取视频，外部播放器可继续使用原始 STRM 地址。

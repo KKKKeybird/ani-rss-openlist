@@ -54,6 +54,12 @@ public class PlayController extends BaseController {
         List<PlayItem> collect = getPlayItem(sharedDirectory.orElseGet(() -> new File(downloadPath)),
                 sharedDirectory.isPresent());
 
+        for (PlayItem item : collect) {
+            if (item.getStreamUrl() != null) {
+                item.setBrowserStreamUrl(strmLibrary.browserUrl(URI.create(item.getStreamUrl())).toASCIIString());
+            }
+        }
+
         // 按照集数排序
         CollUtil.sort(collect, Comparator.comparingDouble(PlayItem::getEpisode));
 

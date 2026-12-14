@@ -3,7 +3,7 @@
     <div class="movi-stage">
       <movi-player
           class="movi-app"
-          :src="playItem.src"
+          :src="playItem.browserStreamUrl || playItem.src"
           :controls="true"/>
     </div>
 
