@@ -1,10 +1,10 @@
 # Ani-RSS 与 OpenList 的兼容路线评估
 
-当前基线：Ani-RSS `v3.3.9`。本 fork 的原生 OpenList 下载器从 `v3.2.38` 建立，维护者已持续在实际 OpenList 环境中测试，确认可正常使用。
+当前基线为 ANI-RSS `v4.0.2`，OpenList 下载器已作为独立 JAR 发布。
 
 ## 结论
 
-优先在本 fork 维护现有的 `OpenList` 下载器。将 OpenList 包装成 Aria2 JSON-RPC 服务虽然可以接收下载任务，但无法只靠外部插件保留 Ani-RSS 的重命名、完成通知和部分资源格式行为。若仍需修改 Ani-RSS，直接维护原生下载器的代码面更小，现有配置也可以原样沿用。
+[独立插件](https://github.com/KKKKeybird/ani-rss-plugin-openlist) 负责下载、校验、归档和任务恢复。增强版保留动态配置、旧字段迁移、合集分发、完成通知回执和任务管理。官方 v4.0.2 可直接使用插件进行普通订阅。下文记录早期版本的兼容方案和历史取舍。
 
 ## 路线 A：Aria2 JSON-RPC 兼容服务
 

@@ -1,6 +1,6 @@
 # 项目结构与下载流程
 
-本次整理基于 `main` 的应用版本 `3.3.9`。项目在 ANI-RSS 上游代码上维护原生 OpenList 后端，GitHub 仓库目前保留 fork 关系。维护者已持续在实际 OpenList 环境中测试，确认可正常使用。
+当前基线为上游 `v4.0.2`。下载器代码在 [ani-rss-plugin-openlist](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，增强版通过官方 PluginService 加载。应用 POM 固定插件版本与 SHA-256，测试直接使用解包的发布类，生产包将完整插件 JAR 存入 `bundled/`。首次安装标记位于 `plugins/.openlist-initialized`，用户主动卸载后重启会尊重卸载结果。
 
 ## 模块
 
@@ -8,7 +8,7 @@
 | --- | --- |
 | `ani-rss-application` | Java 25、Spring Boot 4.2.0 后端，HTTP API、RSS 订阅、下载管理、重命名、刮削及通知 |
 | `ani-rss-ui` | Vue 3、Element Plus、Vite 前端，Maven 调用 Node/pnpm 构建后打包进应用 |
-| `download` | `BaseDownload` 接口及 qBittorrent、Transmission、Aria2、OpenList 实现 |
+| `download` | `BaseDownload` 接口、内置下载器和可选合集能力。OpenList 来自外部 JAR |
 | `util/other/TorrentUtil` | 按配置加载下载器 Bean，统一登录、下载、任务查询、标签、删除和保存位置操作 |
 | `task` | RSS 检查、任务整理/通知、Bangumi 更新等循环任务，由 `TaskService` 启动 |
 | `service/DownloadService` | 订阅下载策略、下载路径、完成通知等业务逻辑 |
@@ -67,3 +67,7 @@ OpenList 合集独立保存通知所需的 Ani 快照，查询任务时提供给
 ## 上游 v3.3.5–v3.3.9 同步（2026-12-13）
 
 同步 Jellyfin 刷新兼容、在线主题、JVM 状态、统一 RSS 数据源与 MCP 查询、邮件模板、鉴权并发及后台任务退出机制。下载路径解析委托给上游的 `DownloadPathResolver`。新版下载器设置保留 OpenList Token、Driver、超时与重试配置，合集继续提示整包下载和筛选归档，下载列表保留失败分组、保留文件删除及清理。回归同时运行原有 OpenList 用例和上游新增核心业务测试。
+
+## 4.0.2 插件兼容
+
+下载器在清单 `params.fields` 中声明字段，配置按实现类名保存在 `downloadPluginParams`。旧字段供升级回填。插件通过 `supportsCollections()` 选择接受预览列表和临时种子，离开调用前须读取完毕。通知插件使用动态注册表，旧渠道回执忽略新增的插件参数。升级插件时更新 `ani-rss-application/pom.xml` 中的版本和摘要，运行上述回归与打包，再用插件仓库的 `python3 tests/smoke.py /path/to/ani-rss.jar` 验证增强版。

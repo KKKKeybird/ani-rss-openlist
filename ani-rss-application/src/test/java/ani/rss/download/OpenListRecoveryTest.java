@@ -1,5 +1,7 @@
 package ani.rss.download;
 
+import ani.rss.openlist.TorrentMetadata;
+import ani.rss.openlist.OpenListUtil;
 import ani.rss.entity.*;
 import ani.rss.entity.torrent.TorrentsInfo;
 import ani.rss.enums.TorrentsStateEnum;

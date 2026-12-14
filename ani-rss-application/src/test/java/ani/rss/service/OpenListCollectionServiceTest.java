@@ -7,7 +7,6 @@ import ani.rss.entity.Item;
 import ani.rss.util.other.ConfigUtil;
 import ani.rss.util.other.TorrentUtil;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -18,11 +17,11 @@ import static org.mockito.Mockito.*;
 
 class OpenListCollectionServiceTest {
     @Test
-    void openListSubmissionUsesThePreviewAndRealTorrentMetadata() {
+    void openListSubmissionUsesThePreviewAndRealTorrentMetadata() throws Exception {
         String previous = ConfigUtil.CONFIG.getDownloadToolType();
         var openList = mock(OpenList.class);
         var service = spy(new CollectionService());
-        ReflectionTestUtils.setField(service, "openList", openList);
+        when(openList.supportsCollections()).thenReturn(true);
         var preview = List.of(new Item().setTitle("01.mkv").setReName("Show E01.mkv").setLength(100L));
         String torrent = Base64.getEncoder().encodeToString(
                 "d4:infod6:lengthi100e4:name6:01.mkv6:pieces20:00000000000000000000ee".getBytes(StandardCharsets.US_ASCII));
@@ -32,9 +31,17 @@ class OpenListCollectionServiceTest {
         try (var downloader = mockStatic(TorrentUtil.class)) {
             ConfigUtil.CONFIG.setDownloadToolType("OpenList");
             downloader.when(TorrentUtil::login).thenReturn(true);
+            downloader.when(() -> TorrentUtil.getDownload("OpenList")).thenReturn(openList);
+            doAnswer(call -> {
+                var file = call.getArgument(1, java.io.File.class);
+                var metadata = ani.rss.openlist.TorrentMetadata.from(file);
+                org.junit.jupiter.api.Assertions.assertEquals(40, metadata.getHash().length());
+                org.junit.jupiter.api.Assertions.assertTrue(metadata.getMagnetUri().contains("urn:btih:"));
+                return null;
+            }).when(openList).downloadCollection(anyString(), any(java.io.File.class), anyString(), anyList(), anyList(), any());
             service.startCollection(collection);
             verify(openList).downloadCollection(eq("[Group] Show 第1季"),
-                    argThat(metadata -> metadata.getHash().length() == 40 && metadata.getMagnetUri().contains("urn:btih:")),
+                    any(java.io.File.class),
                     eq("/anime/Show"), eq(preview), eq(List.of("ANI-RSS合集下载", "Group")), eq(collection.getAni()));
         } finally {
             ConfigUtil.CONFIG.setDownloadToolType(previous);

@@ -5,12 +5,16 @@
     <parent>
         <groupId>ani.rss</groupId>
         <artifactId>ani-rss</artifactId>
-        <version>3.3.9</version>
+        <version>4.0.2</version>
     </parent>
 
     <artifactId>ani-rss-application</artifactId>
 
     <properties>
+        <openlist.version>1.0.0</openlist.version>
+        <openlist.jar>ani-rss-plugin-openlist.jar</openlist.jar>
+        <openlist.sha256>7e501624a4a4c16af63e73d39d7810853dab7acebf2fe73e2a393277aa7a6fb0</openlist.sha256>
+        <openlist.url>https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/download/v${openlist.version}/${openlist.jar}</openlist.url>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
@@ -136,11 +140,57 @@
     <build>
         <finalName>ani-rss</finalName>
         <plugins>
+            <!-- Only the test classpath sees the unpacked plugin. Production uses PluginService. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-antrun-plugin</artifactId>
+                <version>3.1.0</version>
+                <executions>
+                    <execution>
+                        <id>bundle-openlist</id>
+                        <phase>generate-resources</phase>
+                        <goals><goal>run</goal></goals>
+                        <configuration>
+                            <target>
+                                <mkdir dir="${project.build.directory}"/>
+                                <property name="artifact" value="${project.build.directory}/openlist-${openlist.sha256}.jar"/>
+                                <get src="${openlist.url}" dest="${artifact}" skipexisting="true" retries="3"/>
+                                <checksum file="${artifact}" algorithm="SHA-256" property="${openlist.sha256}" verifyproperty="verified"/>
+                                <fail message="OpenList JAR checksum mismatch. Run mvn clean before retrying.">
+                                    <condition><not><istrue value="${verified}"/></not></condition>
+                                </fail>
+                                <copy file="${artifact}" tofile="${project.build.outputDirectory}/bundled/${openlist.jar}" overwrite="true"/>
+                                <unzip src="${artifact}" dest="${project.build.testOutputDirectory}">
+                                    <patternset><include name="ani/**/*.class"/></patternset>
+                                </unzip>
+                            </target>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <executions>
+                    <!-- 额外生成标准类库 JAR（lib），供外部插件项目直接依赖编译 -->
+                    <execution>
+                        <id>lib-jar</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>jar</goal>
+                        </goals>
+                        <configuration>
+                            <classifier>lib</classifier>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
                 <configuration>
                     <mainClass>ani.rss.AniRssApplication</mainClass>
+                    <layout>ZIP</layout>
                 </configuration>
                 <executions>
                     <execution>

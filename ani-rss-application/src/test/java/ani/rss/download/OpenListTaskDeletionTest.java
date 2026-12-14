@@ -4,7 +4,7 @@ import ani.rss.entity.OpenListTaskInfo;
 import ani.rss.entity.Ani;
 import ani.rss.entity.Item;
 import ani.rss.entity.torrent.TorrentsInfo;
-import ani.rss.util.other.OpenListUtil;
+import ani.rss.openlist.OpenListUtil;
 import ani.rss.util.other.TorrentUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
