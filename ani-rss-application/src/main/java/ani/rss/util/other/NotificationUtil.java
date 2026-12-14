@@ -7,6 +7,7 @@ import ani.rss.entity.NotificationConfig;
 import ani.rss.enums.NotificationStatusEnum;
 import ani.rss.enums.NotificationTypeEnum;
 import ani.rss.notification.*;
+import ani.rss.service.PluginService;
 import cn.hutool.core.thread.ExecutorBuilder;
 import cn.hutool.core.thread.ThreadUtil;
 import cn.hutool.core.util.ReflectUtil;
@@ -41,6 +42,24 @@ public class NotificationUtil {
                     Map.entry(NotificationTypeEnum.BARK, BarkNotification.class),
                     Map.entry(NotificationTypeEnum.ASTRBOT, AstrBotNotification.class)
             );
+
+    /**
+     * 解析通知实现实例（同时支持内置渠道与外部通知插件）
+     */
+    public static BaseNotification resolveNotification(NotificationConfig notificationConfig) {
+        if (Objects.isNull(notificationConfig) || Objects.isNull(notificationConfig.getNotificationType())) {
+            return null;
+        }
+        NotificationTypeEnum notificationType = notificationConfig.getNotificationType();
+        if (notificationType == NotificationTypeEnum.PLUGIN) {
+            return PluginService.getNotificationPlugin(notificationConfig.getPluginName());
+        }
+        Class<? extends BaseNotification> aClass = NOTIFICATION_MAP.get(notificationType);
+        if (Objects.isNull(aClass)) {
+            return null;
+        }
+        return ReflectUtil.newInstance(aClass);
+    }
 
     /**
      * 发送通知
@@ -87,13 +106,10 @@ public class NotificationUtil {
                 continue;
             }
 
-            if (!NOTIFICATION_MAP.containsKey(notificationType)) {
+            BaseNotification baseNotification = resolveNotification(notificationConfig);
+            if (Objects.isNull(baseNotification)) {
                 continue;
             }
-
-            Class<? extends BaseNotification> aClass = NOTIFICATION_MAP.get(notificationType);
-
-            BaseNotification baseNotification = ReflectUtil.newInstance(aClass);
             EXECUTOR_SERVICE.execute(() -> deliver(baseNotification, notificationConfig, ani, text, notificationStatusEnum));
         }
     }
@@ -133,7 +149,7 @@ public class NotificationUtil {
                 int ordinal = index++;
                 if (!Boolean.TRUE.equals(source.getEnable()) || source.getStatusList() == null
                         || !source.getStatusList().contains(NotificationStatusEnum.DOWNLOAD_END)
-                        || source.getNotificationType() == null || !NOTIFICATION_MAP.containsKey(source.getNotificationType())) continue;
+                        || source.getNotificationType() == null) continue;
                 if (ani.getCollectionDownloadPath() != null
                         && (source.getNotificationType() == NotificationTypeEnum.FILE_MOVE
                         || source.getNotificationType() == NotificationTypeEnum.OPEN_LIST_UPLOAD)) {
@@ -144,8 +160,8 @@ public class NotificationUtil {
                 var snapshot = cn.hutool.core.util.ObjectUtil.clone(source);
                 var subject = cn.hutool.core.util.ObjectUtil.clone(ani);
                 String key = completionChannelKey(ordinal, snapshot);
-                BaseNotification sender = ReflectUtil.newInstance(NOTIFICATION_MAP.get(snapshot.getNotificationType()));
-                channels.add(new CompletionNotificationDelivery.Channel(key, () -> deliver(
+                BaseNotification sender = resolveNotification(snapshot);
+                channels.add(new CompletionNotificationDelivery.Channel(key, () -> sender != null && deliver(
                         sender, snapshot, subject, text, NotificationStatusEnum.DOWNLOAD_END)));
             }
         }
@@ -155,6 +171,10 @@ public class NotificationUtil {
 
     static String completionChannelKey(int ordinal, NotificationConfig config) {
         var json = GsonStatic.GSON.toJsonTree(config).getAsJsonObject();
+        if (config.getNotificationType() != NotificationTypeEnum.PLUGIN) {
+            json.remove("pluginName");
+            json.remove("pluginParams");
+        }
         if (config.getNotificationType() != NotificationTypeEnum.ASTRBOT) {
             // New unrelated defaults must not invalidate receipts for existing channels.
             for (String field : List.of("astrBotHost", "astrBotApiKey", "astrBotUmo", "astrBotImage")) {

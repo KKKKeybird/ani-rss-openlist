@@ -35,8 +35,8 @@
 
       <el-scrollbar max-height="min(64vh, 560px)" class="collection-scrollbar">
         <div class="collection-content">
-          <el-alert v-if="downloadToolType === 'OpenList'"
-                    title="OpenList 将下载完整种子，完成后按预览筛选、重命名并归档。排除文件保留在暂存目录，任务进度请在下载列表查看。"
+          <el-alert v-if="collectionHint"
+                    :title="collectionHint"
                     type="info" :closable="false" show-icon/>
           <section class="collection-block">
             <div class="block-head">
@@ -408,9 +408,11 @@ let data = ref({
 
 let dialogVisible = ref(false)
 
-let downloadToolType = ref('')
+const collectionHint = ref('')
 let show = () => {
-  http.config().then(res => { downloadToolType.value = res.data.downloadToolType })
+  Promise.all([http.config(), http.downloadPlugins()]).then(([config, plugins]) => {
+    collectionHint.value = plugins.data?.[config.data.downloadToolType]?.params?.collectionHint || ''
+  })
   data.value.show = false
   data.value.ani.title = ''
   data.value.torrent = ''

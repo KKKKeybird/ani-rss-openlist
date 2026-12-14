@@ -65,6 +65,10 @@ public class ConfigService {
                 .setPassword("")
                 .setIsDefault(isDefault);
 
+        // Populate the plugin form from pre-4.0 settings on the UI snapshot only.
+        config.getDownloadPluginParams().putIfAbsent("OpenList", java.util.Map.of(
+                "provider", config.getProvider(), "timeout", config.getOpenListDownloadTimeout(),
+                "retries", config.getOpenListDownloadRetryNumber()));
         config.setVersion(version)
                 .setGitInfo(getGitInfo())
                 .setVerifyExpirationTime(afdianService.verifyExpirationTime())
@@ -190,8 +194,7 @@ public class ConfigService {
     public Boolean downloadLoginTest(Config config) {
         ConfigUtil.format(config);
         String download = config.getDownloadToolType();
-        Class<BaseDownload> loadClass = ClassUtil.loadClass("ani.rss.download." + download);
-        BaseDownload baseDownload = SpringUtil.getBean(loadClass);
+        BaseDownload baseDownload = TorrentUtil.getDownload(download);
         return baseDownload.login(true, config);
     }
 

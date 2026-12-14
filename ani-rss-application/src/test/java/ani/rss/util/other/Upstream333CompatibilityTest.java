@@ -56,7 +56,7 @@ class Upstream333CompatibilityTest {
                 """, NotificationConfig.class);
         assertEquals(NotificationTypeEnum.SYSTEM, oldChannel.getNotificationType());
         assertFalse(NotificationUtil.NOTIFICATION_MAP.containsKey(NotificationTypeEnum.SYSTEM));
-        assertEquals("该通知类型已不受支持",
+        assertEquals("该通知类型或插件已不受支持",
                 new NotificationController().testNotification(oldChannel).getMessage());
     }
 

@@ -147,6 +147,7 @@ class Upstream360NotificationTest {
 
     private NotificationConfig legacyMail() {
         return NotificationConfig.createNotificationConfig().setNotificationType(NotificationTypeEnum.MAIL)
+                .setPluginName(null).setPluginParams(null)
                 .setEnable(false).setAstrBotHost(null).setAstrBotApiKey(null).setAstrBotUmo(null).setAstrBotImage(null);
     }
 
@@ -188,9 +189,21 @@ class Upstream360NotificationTest {
         assertNotEquals(astrbotKey, NotificationUtil.completionChannelKey(0, ObjectUtil.clone(astrbot).setAstrBotImage(false)));
     }
 
+    @Test void pluginSettingsOnlyAffectTheSelectedPluginReceipt() {
+        var mail = legacyMail();
+        String old = NotificationUtil.completionChannelKey(0, mail);
+        mail.setPluginName("Example").setPluginParams(java.util.Map.of("target", "a"));
+        assertEquals(old, NotificationUtil.completionChannelKey(0, mail));
+        mail.setNotificationType(NotificationTypeEnum.PLUGIN);
+        String key = NotificationUtil.completionChannelKey(0, mail);
+        mail.setPluginParams(java.util.Map.of("target", "b"));
+        assertNotEquals(key, NotificationUtil.completionChannelKey(0, mail));
+    }
+
     @Test void allSupportedChannelTypesRemainRegistered() {
         var supported = java.util.EnumSet.allOf(NotificationTypeEnum.class);
         supported.remove(NotificationTypeEnum.SYSTEM);
+        supported.remove(NotificationTypeEnum.PLUGIN); // resolved via the runtime registry
         assertEquals(supported, NotificationUtil.NOTIFICATION_MAP.keySet());
         assertEquals(AstrBotNotification.class, NotificationUtil.NOTIFICATION_MAP.get(NotificationTypeEnum.ASTRBOT));
     }

@@ -1,4 +1,80 @@
 <template>
+  <DefineGroupList v-slot="{ items }">
+    <div class="group-content">
+      <el-skeleton :loading="groupLoading" animated>
+        <template #template>
+          <div class="group-skeleton-list">
+            <div v-for="idx in 3" :key="idx" class="group-skeleton-row">
+              <el-skeleton-item variant="rect" class="sk-checkbox"/>
+              <div class="sk-main">
+                <el-skeleton-item variant="text" class="sk-name"/>
+                <el-skeleton-item variant="text" class="sk-date"/>
+              </div>
+              <div v-if="showTag()" class="sk-tags">
+                <el-skeleton-item variant="rect" class="sk-tag"/>
+                <el-skeleton-item variant="rect" class="sk-tag is-short"/>
+              </div>
+              <el-skeleton-item variant="button" class="sk-action"/>
+            </div>
+          </div>
+        </template>
+        <template #default>
+          <el-collapse accordion>
+            <el-collapse-item v-for="group in items" :key="group.rss">
+              <template #title>
+                <div class="group-title-wrapper">
+                  <div class="group-checkbox-wrapper">
+                    <el-checkbox
+                        :value="JSON.stringify(group)"
+                        class="checkbox-margin"
+                        @click.stop
+                        @change="batchGroupChange($event, group)"/>
+                  </div>
+                  <div class="group-label">
+                    <span class="group-name" :title="group.name">{{ group.name }}</span>
+                    <span v-if="groupUpdateText(group)" class="group-update-day">
+                      {{ groupUpdateText(group) }}
+                    </span>
+                  </div>
+                  <div v-if="showTag()" class="group-tags">
+                    <span
+                        v-for="tag in group.groupRegex?.tags || []"
+                        :key="tag"
+                        class="group-tag-pill">
+                      {{ tag }}
+                    </span>
+                  </div>
+                  <div class="group-action">
+                    <el-button size="small" type="primary" plain icon="Plus" @click.stop="callback(group)">
+                      添加
+                    </el-button>
+                  </div>
+                </div>
+              </template>
+              <div class="group-items">
+                <div v-for="ti in group.items" :key="ti.title" class="torrent-row-card">
+                  <div class="torrent-row-title">{{ ti.title }}</div>
+                  <div class="item-footer">
+                    <span class="torrent-row-meta">
+                      {{ ti.formatSize }} · {{ ti.publishedAt }}
+                    </span>
+                    <div class="torrent-row-actions">
+                      <el-tooltip content="复制磁力链接" placement="top">
+                        <el-button size="small" :icon="DocumentCopy" bg text @click="copy(ti.magnet)"/>
+                      </el-tooltip>
+                      <el-tooltip v-if="ti.torrent" content="下载种子" placement="top">
+                        <el-button size="small" :icon="DownloadIcon" bg text @click="open(ti.torrent)"/>
+                      </el-tooltip>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </el-collapse-item>
+          </el-collapse>
+        </template>
+      </el-skeleton>
+    </div>
+  </DefineGroupList>
   <BatchAdditionView
       ref="batchAdditionRef"
       v-model="batchAdditionDialogVisible"
@@ -89,6 +165,19 @@
               批量添加{{ rssList.length ? ` (${rssList.length})` : '' }}
             </el-button>
           </div>
+          <el-segmented
+              v-model="viewMode"
+              :options="VIEW_MODE_OPTIONS"
+              class="view-mode-switch"
+              @change="selectName = ''">
+            <template #default="{ item }">
+              <el-tooltip :content="item.label" placement="top" :show-after="300">
+                <span class="view-mode-option" :aria-label="item.label">
+                  <el-icon><component :is="item.icon"/></el-icon>
+                </span>
+              </el-tooltip>
+            </template>
+          </el-segmented>
         </div>
         <div class="scroll-container">
           <el-skeleton :loading="loading" animated class="catalog-skeleton">
@@ -96,7 +185,8 @@
               <div class="catalog-skeleton-tabs">
                 <el-skeleton-item v-for="idx in 7" :key="idx" variant="rect" class="sk-week-tab"/>
               </div>
-              <div class="catalog-skeleton-list">
+              <RssSourcePosterGridView v-if="viewMode === 'grid'" loading class="catalog-skeleton-grid"/>
+              <div v-else class="catalog-skeleton-list">
                 <div v-for="idx in 7" :key="idx" class="catalog-skeleton-row">
                   <el-skeleton-item variant="image" class="sk-cover"/>
                   <el-skeleton-item variant="text" class="sk-anime-title"/>
@@ -109,117 +199,53 @@
             </template>
             <template #default>
               <el-tabs v-model="activeName" class="week-tabs source-week-tabs">
-            <el-tab-pane
-                v-for="week in data.weeks"
-                :key="week.weekLabel"
-                :label="week.weekLabel"
-                :name="week.weekLabel"
-                lazy>
-              <el-scrollbar class="week-pane-scrollbar">
-                <div class="collapse-content">
-                  <el-collapse accordion @change="collapseChange">
-                    <el-collapse-item
-                        v-for="anime in week.items"
-                        :key="anime.id"
-                        :name="anime.id"
-                        class="source-anime-row">
-                      <template #title>
-                        <div class="collapse-title">
-                          <img
-                              v-if="anime.cover"
-                              :src="proxyImage(anime.cover)"
-                              class="cover"
-                              @click.stop="anime.url && open(anime.url)">
-                          <span class="title-text" :title="anime.title">{{ anime.title }}</span>
-                          <div class="anime-row-badges">
-                            <span v-if="anime.score > 0" class="source-score-pill">
-                              <span>★</span>
-                              <span>{{ anime.score.toFixed(1) }}</span>
-                            </span>
-                            <span v-if="anime.exists" class="source-exists-pill">已订阅</span>
-                          </div>
-                        </div>
-                      </template>
-                      <div v-if="selectName === anime.id" class="group-content">
-                        <el-skeleton :loading="groupLoading" animated>
-                          <template #template>
-                            <div class="group-skeleton-list">
-                              <div v-for="idx in 3" :key="idx" class="group-skeleton-row">
-                                <el-skeleton-item variant="rect" class="sk-checkbox"/>
-                                <div class="sk-main">
-                                  <el-skeleton-item variant="text" class="sk-name"/>
-                                  <el-skeleton-item variant="text" class="sk-date"/>
-                                </div>
-                                <div v-if="showTag()" class="sk-tags">
-                                  <el-skeleton-item variant="rect" class="sk-tag"/>
-                                  <el-skeleton-item variant="rect" class="sk-tag is-short"/>
-                                </div>
-                                <el-skeleton-item variant="button" class="sk-action"/>
+                <el-tab-pane
+                    v-for="week in data.weeks"
+                    :key="week.weekLabel"
+                    :label="week.weekLabel"
+                    :name="week.weekLabel"
+                    lazy>
+                  <el-scrollbar class="week-pane-scrollbar">
+                    <RssSourcePosterGridView
+                        v-if="viewMode === 'grid'"
+                        :items="week.items"
+                        :selected="selectName"
+                        v-slot="{ anime }"
+                        @toggle="togglePoster">
+                      <ReuseGroupList :items="groups[anime.id]"/>
+                    </RssSourcePosterGridView>
+                    <div v-else class="collapse-content">
+                      <el-collapse accordion @change="collapseChange">
+                        <el-collapse-item
+                            v-for="anime in week.items"
+                            :key="anime.id"
+                            :name="anime.id"
+                            class="source-anime-row">
+                          <template #title>
+                            <div class="collapse-title">
+                              <img
+                                  v-if="anime.cover"
+                                  :src="proxyImage(anime.cover)"
+                                  class="cover"
+                                  loading="lazy"
+                                  @click.stop="anime.url && open(anime.url)">
+                              <span class="title-text" :title="anime.title">{{ anime.title }}</span>
+                              <div class="anime-row-badges">
+                                <span v-if="anime.score > 0" class="source-score-pill">
+                                  <span>★</span>
+                                  <span>{{ anime.score.toFixed(1) }}</span>
+                                </span>
+                                <span v-if="anime.exists" class="source-exists-pill">已订阅</span>
                               </div>
                             </div>
                           </template>
-                          <template #default>
-                            <el-collapse accordion>
-                              <el-collapse-item v-for="group in groups[anime.id]" :key="group.rss">
-                                <template #title>
-                                  <div class="group-title-wrapper">
-                                    <div class="group-checkbox-wrapper">
-                                      <el-checkbox
-                                          :value="JSON.stringify(group)"
-                                          class="checkbox-margin"
-                                          @click.stop
-                                          @change="batchGroupChange($event, group)"/>
-                                    </div>
-                                    <div class="group-label">
-                                      <span class="group-name" :title="group.name">{{ group.name }}</span>
-                                      <span v-if="groupUpdateText(group)" class="group-update-day">
-                                        {{ groupUpdateText(group) }}
-                                      </span>
-                                    </div>
-                                    <div v-if="showTag()" class="group-tags">
-                                      <span
-                                          v-for="tag in group.groupRegex?.tags || []"
-                                          :key="tag"
-                                          class="group-tag-pill">
-                                        {{ tag }}
-                                      </span>
-                                    </div>
-                                    <div class="group-action">
-                                      <el-button size="small" type="primary" plain icon="Plus" @click.stop="callback(group)">
-                                        添加
-                                      </el-button>
-                                    </div>
-                                  </div>
-                                </template>
-                                <div class="group-items">
-                                  <div v-for="ti in group.items" :key="ti.title" class="torrent-row-card">
-                                    <div class="torrent-row-title">{{ ti.title }}</div>
-                                    <div class="item-footer">
-                                      <span class="torrent-row-meta">
-                                        {{ ti.formatSize }} · {{ ti.publishedAt }}
-                                      </span>
-                                      <div class="torrent-row-actions">
-                                        <el-tooltip content="复制磁力链接" placement="top">
-                                          <el-button size="small" :icon="DocumentCopy" bg text @click="copy(ti.magnet)"/>
-                                        </el-tooltip>
-                                        <el-tooltip v-if="ti.torrent" content="下载种子" placement="top">
-                                          <el-button size="small" :icon="DownloadIcon" bg text @click="open(ti.torrent)"/>
-                                        </el-tooltip>
-                                      </div>
-                                    </div>
-                                  </div>
-                                </div>
-                              </el-collapse-item>
-                            </el-collapse>
-                          </template>
-                        </el-skeleton>
-                      </div>
-                    </el-collapse-item>
-                  </el-collapse>
-                </div>
-              </el-scrollbar>
-            </el-tab-pane>
-          </el-tabs>
+                          <ReuseGroupList v-if="selectName === anime.id" :items="groups[anime.id]"/>
+                        </el-collapse-item>
+                      </el-collapse>
+                    </div>
+                  </el-scrollbar>
+                </el-tab-pane>
+              </el-tabs>
             </template>
           </el-skeleton>
         </div>
@@ -231,11 +257,13 @@
 <script setup>
 import {computed, ref} from "vue";
 import {ElMessage} from "element-plus";
-import {DocumentCopy, Download as DownloadIcon} from "@element-plus/icons-vue";
+import {createReusableTemplate, useLocalStorage} from "@vueuse/core";
+import {DocumentCopy, Download as DownloadIcon, Grid, List} from "@element-plus/icons-vue";
 import {proxyImage} from "@/js/global.js";
 import {fromNow} from "@/js/format.js";
 import * as http from "@/js/http.js";
 import BatchAdditionView from './BatchAdditionView.vue'
+import RssSourcePosterGridView from './RssSourcePosterGridView.vue'
 
 // 三个数据源的界面能力配置，统一驱动单个组件
 const SOURCE_META = {
@@ -272,6 +300,18 @@ const props = defineProps({
 
 const currentSource = ref('mikan')
 const sourceMeta = computed(() => SOURCE_META[currentSource.value] || SOURCE_META.mikan)
+
+// 字幕组列表在列表与海报墙两种展示方式中共用
+const [DefineGroupList, ReuseGroupList] = createReusableTemplate({
+  props: {items: Array}
+})
+
+const VIEW_MODE_OPTIONS = [
+  {value: 'list', label: '列表模式', icon: List},
+  {value: 'grid', label: '海报墙模式', icon: Grid}
+]
+// 默认使用列表模式，用户切换后自动持久化到 localStorage
+const viewMode = useLocalStorage('rss-source-view-mode', 'list')
 
 // 批量添加订阅
 const rssList = ref([])
@@ -404,6 +444,14 @@ const collapseChange = (id) => {
       })
 }
 
+const togglePoster = (id) => {
+  if (selectName.value === id) {
+    selectName.value = ''
+    return
+  }
+  collapseChange(id)
+}
+
 const groupUpdateText = (group) => {
   if (group.updateDay) return group.updateDay
   if (group.lastUpdatedAt) return fromNow(group.lastUpdatedAt, 'MM/DD/YYYY')
@@ -510,7 +558,7 @@ const copy = (v) => {
 
 <style scoped>
 .el-collapse {
-  --el-collapse-header-height: 62px;
+  --el-collapse-header-height: 52px;
 }
 
 .match-radio-list {
@@ -597,6 +645,9 @@ const copy = (v) => {
 }
 
 .search-section {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 10px 12px;
   margin-bottom: 12px;
   border-radius: 12px;
@@ -605,10 +656,45 @@ const copy = (v) => {
 }
 
 .search-header {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+.view-mode-switch {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 2px;
+  border-radius: 8px;
+  border: 1px solid var(--app-border);
+  background: var(--el-bg-color);
+  --el-segmented-bg-color: var(--el-bg-color);
+  --el-segmented-item-selected-bg-color: color-mix(in srgb, var(--el-color-primary) 16%, transparent);
+  --el-segmented-item-selected-color: var(--el-color-primary);
+  --el-segmented-item-hover-bg-color: var(--el-fill-color-light);
+  --el-segmented-item-active-bg-color: var(--el-fill-color);
+  --el-border-radius-base: 6px;
+}
+
+.view-mode-switch :deep(.el-segmented__item) {
+  padding: 0;
+  min-height: 26px;
+}
+
+.view-mode-switch :deep(.el-segmented__item-selected) {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--el-color-primary) 38%, transparent);
+}
+
+.view-mode-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 26px;
+  font-size: 15px;
 }
 
 .search-header :deep(.el-input) {
@@ -621,6 +707,8 @@ const copy = (v) => {
 }
 
 .ag-toolbar {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -677,18 +765,18 @@ const copy = (v) => {
 .catalog-skeleton-row {
   display: flex;
   align-items: center;
-  gap: 12px;
-  height: 62px;
-  padding: 0 12px;
+  gap: 14px;
+  height: 92px;
+  padding: 8px 14px;
   border-radius: 11px;
   border: 1px solid var(--app-border);
   background: var(--el-fill-color-lighter);
 }
 
 .sk-cover {
-  width: 44px;
-  height: 44px;
-  border-radius: 9px;
+  width: 56px;
+  height: 76px;
+  border-radius: 8px;
   flex-shrink: 0;
 }
 
@@ -714,6 +802,12 @@ const copy = (v) => {
 
 .sk-pill.is-status {
   width: 52px;
+}
+
+.catalog-skeleton-grid {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .source-week-tabs :deep(.el-tabs__header) {
@@ -765,12 +859,24 @@ const copy = (v) => {
 }
 
 .source-anime-row :deep(> .el-collapse-item__header) {
-  padding: 0 12px;
-  margin-bottom: 6px;
-  border-radius: 11px;
+  height: 92px;
+  padding: 8px 14px;
+  margin-bottom: 8px;
+  border-radius: 12px;
   border: 1px solid var(--app-border);
   background: var(--el-fill-color-lighter);
+  overflow: hidden;
   transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+/* Element Plus 2.x 的 collapse 标题容器默认未设置 min-width: 0，超长标题会撑破容器 */
+.source-anime-row :deep(> .el-collapse-item__header > .el-collapse-item__title),
+.group-content :deep(.el-collapse-item__title) {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
 }
 
 .source-anime-row :deep(> .el-collapse-item__header:hover) {
@@ -784,27 +890,31 @@ const copy = (v) => {
 }
 
 .collapse-title {
+  width: 100%;
   min-width: 0;
   flex: 1;
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 14px;
   padding-right: 10px;
+  overflow: hidden;
 }
 
 .cover {
-  border-radius: 9px;
+  border-radius: 8px;
   border: 1px solid var(--app-border);
   cursor: pointer;
-  width: 44px;
-  height: 44px;
+  width: 56px;
+  height: 76px;
   object-fit: cover;
   flex-shrink: 0;
-  transition: transform 0.18s ease;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 }
 
 .cover:hover {
-  transform: scale(1.06);
+  transform: scale(1.05);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
 }
 
 .title-text {
@@ -813,7 +923,7 @@ const copy = (v) => {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 600;
   color: var(--el-text-color-primary);
   text-align: left;

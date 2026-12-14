@@ -2,7 +2,7 @@ package ani.rss.download;
 
 import ani.rss.entity.OpenListFileInfo;
 import ani.rss.util.other.ConfigUtil;
-import ani.rss.util.other.OpenListUtil;
+import ani.rss.openlist.OpenListUtil;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.springframework.test.util.ReflectionTestUtils;
