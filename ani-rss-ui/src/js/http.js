@@ -298,8 +298,13 @@ export let clearCache = () => api.post('api/clearCache')
  * 获取已注册的下载器列表（含外部插件）
  * @returns {Promise<unknown>}
  */
-export let downloadPlugins = () => api.post('api/downloadPlugins')
 export let downloadTools = () => api.post('api/downloadTools')
+
+/**
+ * 获取已加载的下载器插件元信息列表
+ * @returns {Promise<unknown>}
+ */
+export let downloadPlugins = () => api.post('api/downloadPlugins')
 
 /**
  * 获取插件源与本地已安装插件列表

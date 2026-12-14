@@ -44,8 +44,80 @@
       </div>
 
       <div
+          v-if="usePluginDynamicFields"
           class="connection-grid"
-          :class="{ 'is-three-fields': props.config.downloadToolType !== 'qBittorrent' && props.config.downloadToolType !== 'Aria2' && !plugin.tokenOnly }">
+          :class="{ 'is-three-fields': currentPluginFields.length === 3 && !currentPluginFields.some(f => f.type === 'textarea') }">
+        <div
+            v-for="field in currentPluginFields"
+            :key="field.key"
+            class="connection-field"
+            :class="{ 'connection-field-span-2': field.type === 'textarea' || field.span === 2 }">
+          <label class="connection-field-label">
+            <span>{{ field.label || field.key }}</span>
+            <span v-if="field.required" class="field-required">*</span>
+          </label>
+          <div v-if="field.type === 'switch'" class="plugin-switch-wrap">
+            <el-switch v-model="downloadPluginParams[field.key]"/>
+          </div>
+          <el-input-number
+              v-else-if="field.type === 'number'"
+              v-model="downloadPluginParams[field.key]"
+              :min="field.min"
+              :max="field.max"
+              class="full-width"/>
+          <el-select
+              v-else-if="field.type === 'select'"
+              v-model="downloadPluginParams[field.key]"
+              :placeholder="field.placeholder || '请选择'"
+              class="full-width">
+            <el-option
+                v-for="opt in normalizeOptions(field.options)"
+                :key="opt.value"
+                :label="opt.label"
+                :value="opt.value"/>
+          </el-select>
+          <el-input
+              v-else-if="field.type === 'textarea'"
+              v-model="downloadPluginParams[field.key]"
+              type="textarea"
+              :autosize="{ minRows: 2, maxRows: 6 }"
+              :placeholder="field.placeholder || ''"/>
+          <el-input
+              v-else-if="field.type === 'password'"
+              v-model.trim="downloadPluginParams[field.key]"
+              show-password
+              autocomplete="new-password"
+              :placeholder="field.placeholder || ''">
+            <template #prefix>
+              <el-icon class="el-input__icon">
+                <Key/>
+              </el-icon>
+            </template>
+          </el-input>
+          <el-input
+              v-else
+              v-model.trim="downloadPluginParams[field.key]"
+              autocomplete="new-password"
+              :placeholder="field.placeholder || ''">
+            <template v-if="/(host|url)$/i.test(field.key || '')" #prefix>
+              <el-icon class="el-input__icon">
+                <Link/>
+              </el-icon>
+            </template>
+            <template v-else-if="/(username|user)$/i.test(field.key || '')" #prefix>
+              <el-icon class="el-input__icon">
+                <User/>
+              </el-icon>
+            </template>
+          </el-input>
+          <div v-if="field.desc" class="plugin-field-desc">{{ field.desc }}</div>
+        </div>
+      </div>
+
+      <div
+          v-if="!usePluginDynamicFields || useLegacyOpenListConnection"
+          class="connection-grid"
+          :class="{ 'is-three-fields': props.config.downloadToolType !== 'qBittorrent' && props.config.downloadToolType !== 'Aria2' }">
         <div class="connection-field connection-field-host">
           <label class="connection-field-label">访问地址</label>
           <el-input
@@ -90,12 +162,11 @@
           </el-input>
         </div>
 
-        <template v-else-if="plugin.tokenOnly">
-          <div class="connection-field">
-            <label class="connection-field-label">Token</label>
-            <el-input v-model.trim="props.config.downloadToolPassword" show-password autocomplete="new-password"/>
-          </div>
-        </template>
+        <div v-else-if="useLegacyOpenListConnection" class="connection-field">
+          <label class="connection-field-label">Token</label>
+          <el-input v-model.trim="props.config.downloadToolPassword" show-password autocomplete="new-password"/>
+        </div>
+
         <template v-else>
           <div class="connection-field">
             <label class="connection-field-label">用户名</label>
@@ -127,16 +198,10 @@
             </el-input>
           </div>
         </template>
-        <div v-for="field in plugin.fields" :key="field.key" class="connection-field">
-          <label class="connection-field-label">{{ field.label }}</label>
-          <el-select v-if="field.type === 'select'" v-model="options[field.key]">
-            <el-option v-for="option in field.options" :key="option.value" v-bind="option"/>
-          </el-select>
-          <el-input-number v-else-if="field.type === 'number'" v-model="options[field.key]" :min="field.min" :precision="0"/>
-          <el-input v-else v-model="options[field.key]" :show-password="field.type === 'password'"/>
-        </div>
-        <el-alert v-if="plugin.hint" :title="plugin.hint" type="info" :closable="false" show-icon/>
       </div>
+
+      <el-alert v-if="currentDownloadPlugin?.params?.hint"
+                :title="currentDownloadPlugin.params.hint" type="info" :closable="false" show-icon/>
 
       <div
           v-if="props.config.downloadToolType === 'qBittorrent' && !(props.config.downloadToolPassword || '').startsWith('qbt_')"
@@ -335,18 +400,33 @@ import CustomTagsView from "@/view/config/CustomTagsView.vue";
 import * as http from "@/js/http.js";
 
 const props = defineProps(['config'])
-const plugins = ref({})
-const plugin = computed(() => plugins.value[props.config.downloadToolType]?.params || {})
-const options = computed(() => props.config.downloadPluginParams?.[props.config.downloadToolType])
-watch([plugin, () => props.config], ([schema]) => {
-  if (!schema.fields?.length) return
-  const config = props.config
-  config.downloadPluginParams ??= {}
-  const values = config.downloadPluginParams[config.downloadToolType] ??= {}
-  for (const field of schema.fields) {
-    values[field.key] ??= field.default
+
+const offlineList = ref([
+  {
+    label: '115 开放平台',
+    value: '115 Open'
+  },
+  {
+    label: '115 网盘',
+    value: '115 Cloud'
+  },
+  {
+    label: '123 开放平台',
+    value: '123 Open'
+  },
+  {
+    label: '123 网盘',
+    value: '123Pan'
+  },
+  {
+    label: '迅雷',
+    value: 'Thunder'
+  },
+  {
+    label: 'PikPak',
+    value: 'PikPak'
   }
-}, {immediate: true})
+])
 
 const builtInToolMeta = {
   qBittorrent: {label: 'qBittorrent', desc: '推荐 · ApiKey 鉴权'},
@@ -354,23 +434,114 @@ const builtInToolMeta = {
   Aria2: {label: 'Aria2', desc: '通用 · RPC 密钥鉴权'}
 }
 
+const downloadPluginMap = ref({})
+
 // 构造下载器卡片项，内置下载器展示预设说明，外部插件自动标注“插件”徽标
 const buildDownloadTool = name => {
   const meta = builtInToolMeta[name]
   if (meta) {
     return {label: meta.label, value: name, desc: meta.desc, plugin: false}
   }
-  return {label: name, value: name, desc: '扩展插件 · 账号密码 / Token', plugin: true}
+  const pluginMeta = downloadPluginMap.value[name]
+  return {
+    label: pluginMeta?.name || name,
+    value: name,
+    desc: pluginMeta?.description || '扩展插件 · 自定义参数',
+    plugin: true
+  }
 }
 
-const downloadTools = ref(Object.keys(builtInToolMeta).map(buildDownloadTool))
+const downloadToolNames = ref(Object.keys(builtInToolMeta))
+const downloadTools = computed(() => downloadToolNames.value.map(buildDownloadTool))
+
+const currentDownloadPlugin = computed(() => {
+  const type = props.config?.downloadToolType
+  if (!type || builtInToolMeta[type]) {
+    return null
+  }
+  return downloadPluginMap.value[type] || null
+})
+
+const currentPluginFields = computed(() => {
+  const fields = currentDownloadPlugin.value?.params?.fields
+  return Array.isArray(fields) ? fields : []
+})
+
+const isOpenList = computed(() => props.config.downloadToolType === 'OpenList')
+const useLegacyOpenListConnection = computed(() => isOpenList.value &&
+    !currentPluginFields.value.some(field => field.key === 'openlistHost'))
+
+// 外部下载插件声明了 params.fields 时，使用自定义动态参数表单写入 downloadPluginParams
+const usePluginDynamicFields = computed(() =>
+    Boolean(currentDownloadPlugin.value) && currentPluginFields.value.length > 0
+)
+
+const downloadPluginParams = computed(() => {
+  if (!props.config.downloadPluginParams || typeof props.config.downloadPluginParams !== 'object') {
+    props.config.downloadPluginParams = {}
+  }
+  const params = props.config.downloadPluginParams
+  return isOpenList.value ? (params.OpenList ??= {}) : params
+})
+
+const normalizeOptions = options => {
+  if (!Array.isArray(options)) {
+    return []
+  }
+  return options.map(opt => {
+    if (typeof opt === 'object' && opt !== null) {
+      return {label: opt.label ?? String(opt.value ?? ''), value: opt.value}
+    }
+    return {label: String(opt), value: opt}
+  })
+}
+
+watch(
+    () => [props.config, props.config?.downloadToolType, currentPluginFields.value],
+    () => {
+      if (!usePluginDynamicFields.value) {
+        return
+      }
+      const params = downloadPluginParams.value
+      if (isOpenList.value && !useLegacyOpenListConnection.value) {
+        const persisted = props.config.downloadPluginParams
+        params.openlistHost = persisted.openlistHost ?? (params.openlistHost || props.config.downloadToolHost)
+        params.openlistToken = persisted.openlistToken ?? (params.openlistToken || props.config.downloadToolPassword)
+        params.openlistProvider = persisted.openlistProvider ?? params.openlistProvider ?? params.provider
+        params.openlistTimeout = persisted.openlistTimeout ?? params.openlistTimeout ?? params.timeout
+        params.openlistRetries = persisted.openlistRetries ?? params.openlistRetries ?? params.retries
+        for (const field of currentPluginFields.value) {
+          delete persisted[field.key]
+        }
+      }
+      for (const field of currentPluginFields.value) {
+        if (field.key && params[field.key] === undefined && field.default !== undefined) {
+          params[field.key] = field.default
+        }
+      }
+    },
+    {immediate: true}
+)
 
 onMounted(() => {
-  http.downloadPlugins().then(res => { plugins.value = res.data || {} }).catch(() => ElMessage.error('加载下载器配置失败'))
   http.downloadTools()
       .then(res => {
         if (Array.isArray(res.data) && res.data.length > 0) {
-          downloadTools.value = res.data.map(buildDownloadTool)
+          downloadToolNames.value = res.data
+        }
+      })
+      .catch(() => {
+      })
+  http.downloadPlugins()
+      .then(res => {
+        if (Array.isArray(res.data)) {
+          const map = {}
+          for (const plugin of res.data) {
+            if (plugin?.id) {
+              map[plugin.id] = plugin
+            }
+          }
+          downloadPluginMap.value = map
         }
       })
       .catch(() => {
@@ -406,8 +577,6 @@ let testPathTemplate = (path) => {
 }
 
 let activeName = ref([])
-
-
 </script>
 
 <style scoped>
@@ -681,14 +850,39 @@ let activeName = ref([])
 }
 
 .tool-card-desc {
+  max-width: 100%;
   font-size: 11px;
   color: var(--el-text-color-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .connection-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 16px;
+}
+
+.connection-field-span-2 {
+  grid-column: 1 / -1;
+}
+
+.field-required {
+  margin-left: 3px;
+  color: var(--el-color-danger);
+}
+
+.plugin-switch-wrap {
+  min-height: 32px;
+  display: flex;
+  align-items: center;
+}
+
+.plugin-field-desc {
+  font-size: 11px;
+  line-height: 1.45;
+  color: var(--el-text-color-secondary);
 }
 
 .connection-grid.is-three-fields .connection-field-host {

@@ -54,7 +54,8 @@ public class Config implements Serializable {
     @Schema(description = "下载工具类型")
     private String downloadToolType;
 
-    private Map<String, Map<String, Object>> downloadPluginParams = new LinkedHashMap<>();
+    @Schema(description = "下载插件自定义参数")
+    private Map<String, Object> downloadPluginParams = new LinkedHashMap<>();
 
     /**
      * 下载重试次数

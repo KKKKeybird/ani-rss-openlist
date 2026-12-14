@@ -5,15 +5,15 @@
     <parent>
         <groupId>ani.rss</groupId>
         <artifactId>ani-rss</artifactId>
-        <version>4.0.2</version>
+        <version>4.0.3</version>
     </parent>
 
     <artifactId>ani-rss-application</artifactId>
 
     <properties>
-        <openlist.version>1.0.0</openlist.version>
+        <openlist.version>1.0.1</openlist.version>
         <openlist.jar>ani-rss-plugin-openlist.jar</openlist.jar>
-        <openlist.sha256>7e501624a4a4c16af63e73d39d7810853dab7acebf2fe73e2a393277aa7a6fb0</openlist.sha256>
+        <openlist.sha256>2024b33d2f0b0d4c3f9c35be97e1683037a87688757c5915ec5e0753b21ef2e1</openlist.sha256>
         <openlist.url>https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/download/v${openlist.version}/${openlist.jar}</openlist.url>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
