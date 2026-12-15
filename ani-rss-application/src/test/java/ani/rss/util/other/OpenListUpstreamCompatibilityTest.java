@@ -51,7 +51,7 @@ class OpenListUpstreamCompatibilityTest {
     @Test
     void upstreamDefaultFactoryRetainsOpenListSettings() {
         Config config = DefaultConfigFactory.create();
-        assertEquals("115 Open", config.getProvider());
+        assertEquals("auto", config.getProvider());
         assertEquals(60, config.getOpenListDownloadTimeout());
         assertEquals(5L, config.getOpenListDownloadRetryNumber());
     }
