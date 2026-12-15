@@ -28,11 +28,11 @@
 
 这是基于 [ANI-RSS 上游项目](https://github.com/wushuo894/ani-rss) 的社区维护 fork。下载器已拆到 [OpenList 插件仓库](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，本仓库提供增强版主程序。
 
-当前基于上游 `v4.0.3`，支持 OpenList 合集下载（沿用合集预览、匹配/排除规则、集数偏移及重命名模板），以及 Ani-RSS 创建的 OpenList 任务列表、进度和标签持久化，云端重命名与移动、完成通知、删除及保存路径调整。接口按 [OpenList v4.2.6 官方文档](https://doc.oplist.org/api/apidocs)核对，具体改动见 [兼容路线与实现记录](docs/openlist-compat-evaluation.md)。
+当前基于上游 `v4.0.4`，支持 OpenList 合集下载（沿用合集预览、匹配/排除规则、集数偏移及重命名模板），以及 Ani-RSS 创建的 OpenList 任务列表、进度和标签持久化，云端重命名与移动、完成通知、删除及保存路径调整。接口按 [OpenList v4.2.6 官方文档](https://doc.oplist.org/api/apidocs)核对，具体改动见 [兼容路线与实现记录](docs/openlist-compat-evaluation.md)。
 
-**安装与升级**  首次启动会把校验过的插件安装到配置目录 `plugins/`，已有同 ID 插件优先。后续通过插件页上传新版并重启。卸载前请先切换下载器。升级保留整个配置目录，旧 Alist 配置会自动迁移，任务沿用 `cache/openlist-tasks.json`。在下载设置中选择 Driver、超时和重试次数。
+**安装与升级**  首次启动会把校验过的插件安装到配置目录 `plugins/`，已有同 ID 插件优先。后续通过插件页上传新版并重启。卸载前请先切换下载器。升级保留整个配置目录，旧 Alist 配置会自动迁移，任务沿用 `cache/openlist-tasks.json`。新配置默认按任务保存目录自动识别离线工具；手动选择时，下拉框会向 OpenList 查询可用工具。
 
-只需普通订阅时，也可以直接在官方 v4.0.3 安装[独立插件](https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/tag/v1.0.1)。官方版可通过动态表单设置连接和离线下载参数。合集、失败任务清理和通知回执依赖增强版主程序。
+只需普通订阅时，也可以直接在官方 v4.0.4 安装[独立插件](https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/tag/v1.0.2)。官方版可通过动态表单设置连接和离线下载参数。合集、失败任务清理和通知回执依赖增强版主程序。
 
 **批量添加订阅：** 上游 `.45` 支持逐项编辑后确认添加，解析失败的条目可单独重试；同番剧选中的其他 RSS 作为备用 RSS，分别计算集数偏移。上游已移除“自动复制主 RSS 至备用 RSS”开关，已有订阅的备用 RSS 记录继续保留。
 
