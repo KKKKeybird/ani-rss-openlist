@@ -11,9 +11,9 @@
     <artifactId>ani-rss-application</artifactId>
 
     <properties>
-        <openlist.version>1.0.1</openlist.version>
+        <openlist.version>1.0.2</openlist.version>
         <openlist.jar>ani-rss-plugin-openlist.jar</openlist.jar>
-        <openlist.sha256>2024b33d2f0b0d4c3f9c35be97e1683037a87688757c5915ec5e0753b21ef2e1</openlist.sha256>
+        <openlist.sha256>0d0b4e113108dc8d6a13d200abf5dcc3508e6c14e799459d7e30b4804e8b57c2</openlist.sha256>
         <openlist.url>https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/download/v${openlist.version}/${openlist.jar}</openlist.url>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
