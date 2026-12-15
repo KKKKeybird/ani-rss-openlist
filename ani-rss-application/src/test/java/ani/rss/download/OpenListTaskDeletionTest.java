@@ -162,7 +162,8 @@ class OpenListTaskDeletionTest {
         ReflectionTestUtils.setField(downloader, "deletingTasks", ConcurrentHashMap.newKeySet());
         doReturn(List.of()).when(downloader).newTags(any(), any());
         when(api.mkdir(anyString())).thenReturn(true);
-        when(api.fsAddOfflineDownload(anyString(), anyString(), anyString())).thenReturn("task");
+        when(api.nativeOfflineTool("/anime")).thenReturn("GuangYaPan");
+        when(api.fsAddOfflineDownload(anyString(), anyString(), eq("GuangYaPan"))).thenReturn("task");
         when(api.taskDoneList()).thenReturn(List.of());
         when(api.taskUnDoneList()).thenReturn(List.of(remote(OpenListTaskInfo.State.Running)));
         when(api.taskCancel("task")).thenReturn(true);

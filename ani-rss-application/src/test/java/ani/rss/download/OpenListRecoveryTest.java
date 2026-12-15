@@ -171,7 +171,8 @@ class OpenListRecoveryTest {
         Files.writeString(seed, "d4:infod6:lengthi100e4:name6:01.mkv6:pieces20:00000000000000000000ee", StandardCharsets.US_ASCII);
         var store = new OpenListTaskStore(directory.resolve("fresh.json").toFile());
         when(api.mkdir(anyString())).thenReturn(true);
-        when(api.fsAddOfflineDownload(anyString(), anyString(), anyString())).thenReturn("new-task");
+        when(api.nativeOfflineTool("/anime")).thenReturn("GuangYaPan");
+        when(api.fsAddOfflineDownload(anyString(), anyString(), eq("GuangYaPan"))).thenReturn("new-task");
         when(api.findFiles(anyString())).thenReturn(List.of());
         when(api.taskInfo("new-task")).thenAnswer(call -> {
             var saved = new OpenListTaskStore(directory.resolve("fresh.json").toFile()).get("new-task");
