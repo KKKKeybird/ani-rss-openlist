@@ -205,7 +205,7 @@ public class DefaultConfigFactory {
                 .setCustomEpisode(false)
                 .setCustomEpisodeStr(RenameUtil.REG_STR)
                 .setCustomEpisodeGroupIndex(2)
-                .setProvider("115 Open")
+                .setProvider("auto")
                 .setUpload(true)
                 .setUpLimit(0L)
                 .setDlLimit(0L)
