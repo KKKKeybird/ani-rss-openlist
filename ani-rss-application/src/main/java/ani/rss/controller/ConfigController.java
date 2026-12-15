@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @Slf4j
 @RestController
@@ -79,6 +80,14 @@ public class ConfigController extends BaseController {
     @PostMapping("/downloadPlugins")
     public Result<List<PluginInfo>> downloadPlugins() {
         return Result.success(PluginService.listLoadedDownloadPlugins());
+    }
+
+    @Auth
+    @Operation(summary = "下载器实时选项")
+    @PostMapping("/downloadFieldOptions")
+    public Result<Map<String, List<String>>> downloadFieldOptions(@RequestBody Config config) {
+        ConfigUtil.format(config);
+        return Result.success(TorrentUtil.getDownload(config.getDownloadToolType()).downloadFieldOptions(config));
     }
 
     @Auth

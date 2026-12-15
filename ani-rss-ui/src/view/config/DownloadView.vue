@@ -69,9 +69,11 @@
               v-else-if="field.type === 'select'"
               v-model="downloadPluginParams[field.key]"
               :placeholder="field.placeholder || '请选择'"
-              class="full-width">
+              :loading="Boolean(field.liveOptions) && loadingFieldOptions"
+              class="full-width"
+              @visible-change="visible => visible && field.liveOptions && loadFieldOptions()">
             <el-option
-                v-for="opt in normalizeOptions(field.options)"
+                v-for="opt in selectOptions(field)"
                 :key="opt.value"
                 :label="opt.label"
                 :value="opt.value"/>
@@ -494,6 +496,48 @@ const normalizeOptions = options => {
     }
     return {label: String(opt), value: opt}
   })
+}
+
+const liveFieldOptions = ref({})
+const loadingFieldOptions = ref(false)
+let optionsRequest = 0
+
+const selectOptions = field => {
+  const options = normalizeOptions(field.options)
+  if (!field.liveOptions) {
+    return options
+  }
+  const labels = new Map(options.map(option => [option.value, option.label]))
+  const values = new Set([...field.liveOptions, ...(liveFieldOptions.value[field.key] ?? [])])
+  return [...values].map(value => ({value, label: labels.get(value) ?? value}))
+}
+
+watch(() => [currentDownloadPlugin.value, props.config,
+      props.config.downloadPathTemplate, ...currentPluginFields.value
+          .filter(field => !field.liveOptions)
+          .map(field => downloadPluginParams.value[field.key])],
+    () => {
+      optionsRequest++
+      liveFieldOptions.value = {}
+      loadingFieldOptions.value = false
+    }, {flush: 'sync'})
+
+const loadFieldOptions = async () => {
+  const request = ++optionsRequest
+  loadingFieldOptions.value = true
+  liveFieldOptions.value = {}
+  try {
+    const response = await http.downloadFieldOptions(props.config)
+    if (request === optionsRequest) {
+      liveFieldOptions.value = response.data ?? {}
+    }
+  } catch {
+    // The API client displays connection and permission errors.
+  } finally {
+    if (request === optionsRequest) {
+      loadingFieldOptions.value = false
+    }
+  }
 }
 
 watch(

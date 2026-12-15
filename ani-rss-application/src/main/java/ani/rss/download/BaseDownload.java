@@ -14,9 +14,15 @@ import cn.hutool.core.util.StrUtil;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 public interface BaseDownload {
+    /** Returns live values for select fields declared by this downloader. */
+    default Map<String, List<String>> downloadFieldOptions(Config config) {
+        return Map.of();
+    }
+
     default boolean supportsCollections() {
         return false;
     }

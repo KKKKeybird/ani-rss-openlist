@@ -305,6 +305,7 @@ export let downloadTools = () => api.post('api/downloadTools')
  * @returns {Promise<unknown>}
  */
 export let downloadPlugins = () => api.post('api/downloadPlugins')
+export let downloadFieldOptions = config => api.post('api/downloadFieldOptions', config)
 
 /**
  * 获取插件源与本地已安装插件列表
