@@ -5,15 +5,15 @@
     <parent>
         <groupId>ani.rss</groupId>
         <artifactId>ani-rss</artifactId>
-        <version>4.0.4</version>
+        <version>4.0.6</version>
     </parent>
 
     <artifactId>ani-rss-application</artifactId>
 
     <properties>
-        <openlist.version>1.0.2</openlist.version>
+        <openlist.version>1.0.3</openlist.version>
         <openlist.jar>ani-rss-plugin-openlist.jar</openlist.jar>
-        <openlist.sha256>0d0b4e113108dc8d6a13d200abf5dcc3508e6c14e799459d7e30b4804e8b57c2</openlist.sha256>
+        <openlist.sha256>944b9786c0710426d59477eafb8fc5f1f2d888370a11b494994de5e502475967</openlist.sha256>
         <openlist.url>https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/download/v${openlist.version}/${openlist.jar}</openlist.url>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
@@ -24,10 +24,6 @@
         <repository>
             <id>central</id>
             <url>https://repo.maven.apache.org/maven2</url>
-        </repository>
-        <repository>
-            <id>ebml-reader</id>
-            <url>https://raw.github.com/wushuo894/EBMLReader/mvn-repo</url>
         </repository>
         <repository>
             <id>tmdb-api</id>
@@ -92,17 +88,18 @@
         <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-starter-mcp-server-webmvc</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.knuddels</groupId>
+                    <artifactId>jtokkit</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- SpringBoot -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-aspectj</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>org.springframework.boot</groupId>
-            <artifactId>spring-boot-starter-actuator</artifactId>
-            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>

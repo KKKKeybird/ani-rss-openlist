@@ -137,9 +137,10 @@
                 <span v-else-if="item.installed" class="status-badge is-installed">已安装</span>
                 <span v-if="item.compatible === false" class="status-badge is-incompatible">不兼容</span>
               </div>
-              <div class="plugin-sub-meta">
-                <span v-if="item.author" class="plugin-author">@{{ item.author }}</span>
-                <span v-if="item.author && (item.version || item.installedVersion)" class="meta-dot">·</span>
+              <div v-if="item.author" class="plugin-author-row">
+                <span class="plugin-author" :title="`@${item.author}`">@{{ item.author }}</span>
+              </div>
+              <div v-if="item.version || item.installedVersion || item.minVersion" class="plugin-sub-meta">
                 <span v-if="item.hasUpdate" class="plugin-version is-update">
                   v{{ item.installedVersion || '?' }} → v{{ item.version }}
                 </span>
@@ -150,7 +151,7 @@
                   v{{ item.version }}
                 </span>
                 <template v-if="item.minVersion">
-                  <span class="meta-dot">·</span>
+                  <span v-if="item.version || item.installedVersion" class="meta-dot">·</span>
                   <span class="plugin-min-ver" :class="{ 'is-danger': item.compatible === false }">
                     ≥ {{ item.minVersion }}
                   </span>
@@ -215,6 +216,7 @@ import {Bell, Box, Download, Link, Monitor, Search, Sort, WarningFilled} from "@
 import {authorization} from "@/js/global.js";
 import UploadView from "@/view/custom/UploadView.vue";
 import * as http from "@/js/http.js";
+import {restartService} from "@/js/restart.js";
 
 const loading = ref(true)
 const updatingAll = ref(false)
@@ -448,19 +450,15 @@ const confirmRestart = () => {
         cancelButtonText: '稍后手动重启',
         type: 'warning'
       }
-  ).then(() => {
+  ).then(async () => {
     restarting.value = true
-    return http.stop(0)
-        .then(res => {
-          ElMessage.success(res.message || '正在重启服务...')
-          setTimeout(() => {
-            authorization.value = ''
-            location.reload()
-          }, 5000)
-        })
-        .finally(() => {
-          restarting.value = false
-        })
+    try {
+      await restartService({
+        text: '正在重启 ANI-RSS 以加载插件变更…'
+      })
+    } finally {
+      restarting.value = false
+    }
   }).catch(() => {})
 }
 
@@ -683,8 +681,8 @@ onMounted(() => {
 }
 
 .plugin-icon-box {
-  width: 38px;
-  height: 38px;
+  width: 42px;
+  height: 42px;
   border-radius: 11px;
   flex-shrink: 0;
   display: inline-flex;
@@ -736,26 +734,43 @@ onMounted(() => {
   white-space: nowrap;
 }
 
-.plugin-sub-meta {
+.plugin-author-row {
   display: flex;
   align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  font-size: 11px;
+  min-width: 0;
+  font-size: 11.5px;
   color: var(--el-text-color-secondary);
   line-height: 1.3;
 }
 
 .plugin-author {
   font-weight: 500;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.plugin-sub-meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  min-width: 0;
+  font-size: 11px;
+  color: var(--el-text-color-secondary);
+  line-height: 1.3;
 }
 
 .meta-dot {
+  flex-shrink: 0;
   opacity: 0.45;
 }
 
 .plugin-version,
 .plugin-min-ver {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-family: "SFMono-Regular", "JetBrains Mono", Consolas, monospace;
   font-variant-numeric: tabular-nums;
 }
