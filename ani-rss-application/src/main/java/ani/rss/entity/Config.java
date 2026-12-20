@@ -503,13 +503,6 @@ public class Config implements Serializable {
     private String notificationTemplate;
 
     /**
-     * 自动更新
-     * 自动更新
-     */
-    @Schema(description = "自动更新")
-    private Boolean autoUpdate;
-
-    /**
      * 版本
      */
     @Schema(description = "版本")
@@ -714,12 +707,6 @@ public class Config implements Serializable {
      */
     @Schema(description = "限制尝试次数")
     private Boolean limitLoginAttempts;
-
-    /**
-     * 构建信息
-     */
-    @Schema(description = "Git信息")
-    private GitInfo gitInfo;
 
     @Schema(description = "启用 受信任的反向代理IP")
     private Boolean reverseProxyTrustIpListEnabled;

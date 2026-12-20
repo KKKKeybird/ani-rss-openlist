@@ -1,12 +1,12 @@
 # 项目结构与下载流程
 
-当前基线为上游 `v4.0.6`。下载器代码在 [ani-rss-plugin-openlist](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，增强版通过官方 PluginService 加载。应用 POM 固定插件版本与 SHA-256，测试直接使用解包的发布类，生产包将完整插件 JAR 存入 `bundled/`。首次安装标记位于 `plugins/.openlist-initialized`，用户主动卸载后重启会尊重卸载结果。
+当前基线为上游 `v4.1.0`。下载器代码在 [ani-rss-plugin-openlist](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，增强版通过官方 PluginService 加载。应用 POM 固定插件版本与 SHA-256，测试直接使用解包的发布类，生产包将完整插件 JAR 存入 `bundled/`。首次安装标记位于 `plugins/.openlist-initialized`，用户主动卸载后重启会尊重卸载结果。
 
 ## 模块
 
 | 模块或目录 | 职责 |
 | --- | --- |
-| `ani-rss-application` | Java 25、Spring Boot 4.2.0 后端，HTTP API、RSS 订阅、下载管理、重命名、刮削及通知 |
+| `ani-rss-application` | Java 25、Spring Boot 4.2.1 后端，HTTP API、RSS 订阅、下载管理、重命名、刮削及通知 |
 | `ani-rss-ui` | Vue 3、Element Plus、Vite 前端，Maven 调用 Node/pnpm 构建后打包进应用 |
 | `download` | `BaseDownload` 接口、内置下载器和可选合集能力。OpenList 来自外部 JAR |
 | `util/other/TorrentUtil` | 按配置加载下载器 Bean，统一登录、下载、任务查询、标签、删除和保存位置操作 |
@@ -73,3 +73,5 @@ OpenList 合集独立保存通知所需的 Ani 快照，查询任务时提供给
 下载器在清单 `params.fields` 中声明字段，配置按实现类名保存在 `downloadPluginParams`。旧字段供升级回填。插件通过 `supportsCollections()` 选择接受预览列表和临时种子，离开调用前须读取完毕。通知插件使用动态注册表，旧渠道回执忽略新增的插件参数。升级插件时更新 `ani-rss-application/pom.xml` 中的版本和摘要，运行上述回归与打包，再用插件仓库的 `python3 tests/smoke.py /path/to/ani-rss.jar` 验证增强版。
 
 上游 v4.0.5–v4.0.6 统一重启等待、插件清单校验与主题管理，按 UTF-8 字节截断主文件名。增强版保留 OpenList 实时离线工具选项，并将随包插件更新到 v1.0.3，支持在回填旧配置后预填缺省值。
+
+上游 v4.0.7–v4.1.0 新增 RSS 刷新进度、种子文件名清洗，并拆分服务信息和更新检查。增强版保留下载插件 v1.0.3 所需的类型，以及执行外部程序、文件移动和 OpenList 上传三个内置通知的设置和处理器。

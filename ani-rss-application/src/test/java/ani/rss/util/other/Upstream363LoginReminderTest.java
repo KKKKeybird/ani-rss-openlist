@@ -12,12 +12,10 @@ import cn.hutool.crypto.SecureUtil;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
-import org.springframework.boot.info.GitProperties;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Properties;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.Mockito.mockStatic;
@@ -50,7 +48,6 @@ class Upstream363LoginReminderTest {
 
             ConfigService service = new ConfigService();
             ReflectionTestUtils.setField(service, "afdianService", new AfdianService());
-            ReflectionTestUtils.setField(service, "gitProperties", new GitProperties(new Properties()));
             Config response = service.config();
 
             assertEquals(expected, response.getLogin().getIsDefault());

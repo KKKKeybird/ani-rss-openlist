@@ -28,7 +28,7 @@
 
 这是基于 [ANI-RSS 上游项目](https://github.com/wushuo894/ani-rss) 的社区维护 fork。下载器已拆到 [OpenList 插件仓库](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，本仓库提供增强版主程序。
 
-当前基于上游 `v4.0.6`，支持 OpenList 合集下载（沿用合集预览、匹配/排除规则、集数偏移及重命名模板），以及 Ani-RSS 创建的 OpenList 任务列表、进度和标签持久化，云端重命名与移动、完成通知、删除及保存路径调整。接口按 [OpenList v4.2.6 官方文档](https://doc.oplist.org/api/apidocs)核对，具体改动见 [兼容路线与实现记录](docs/openlist-compat-evaluation.md)。
+当前基于上游 `v4.1.0`，支持 OpenList 合集下载（沿用合集预览、匹配/排除规则、集数偏移及重命名模板），以及 Ani-RSS 创建的 OpenList 任务列表、进度和标签持久化，云端重命名与移动、完成通知、删除及保存路径调整。接口按 [OpenList v4.2.6 官方文档](https://doc.oplist.org/api/apidocs)核对，具体改动见 [兼容路线与实现记录](docs/openlist-compat-evaluation.md)。
 
 **安装与升级**  首次启动会把校验过的插件安装到配置目录 `plugins/`，已有同 ID 插件优先。后续通过插件页上传新版并重启。卸载前请先切换下载器。升级保留整个配置目录，旧 Alist 配置会自动迁移，任务沿用 `cache/openlist-tasks.json`。新配置默认按任务保存目录自动识别离线工具；手动选择时，下拉框会向 OpenList 查询可用工具。
 

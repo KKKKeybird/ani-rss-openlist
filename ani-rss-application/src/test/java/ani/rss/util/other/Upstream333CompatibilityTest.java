@@ -13,7 +13,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 
-import java.io.File;
 import java.util.List;
 import java.util.Optional;
 
@@ -23,9 +22,9 @@ import static org.mockito.Mockito.*;
 class Upstream333CompatibilityTest {
     @ParameterizedTest
     @CsvSource({
-            "v3.3.3-openlist, false",
-            "v3.3.3-openlist-r1, false",
-            "v3.3.4-openlist, true"
+            "v4.1.0-openlist, false",
+            "v4.1.0-openlist-r1, false",
+            "v4.1.1-openlist, true"
     })
     void jarUpdateUsesForkReleaseAndComparesApplicationVersion(String tag, boolean available) {
         String url = "https://github.com/KKKKeybird/ani-rss-openlist/releases/download/" + tag + "/ani-rss.jar";
@@ -36,15 +35,11 @@ class Upstream333CompatibilityTest {
                 .when(github).getLatest("KKKKeybird", "ani-rss-openlist");
 
         try (var maven = mockStatic(MavenUtils.class)) {
-            maven.when(MavenUtils::getVersion).thenReturn("3.3.3");
-            maven.when(MavenUtils::getCurrentFile)
-                    .thenReturn(new MavenUtils.CurrentFile().setFile(new File("ani-rss.jar")));
-
-            var about = new UpdateService(github).about();
-            assertEquals(available, about.getUpdate());
-            assertTrue(about.getAutoUpdate());
-            assertEquals(tag.substring(1), about.getLatest());
-            assertEquals(url, about.getDownloadUrl());
+            maven.when(MavenUtils::getVersion).thenReturn("4.1.0");
+            var update = new UpdateService(github).checkUpdate();
+            assertEquals(available, update.getUpdate());
+            assertEquals(tag.substring(1), update.getLatest());
+            assertEquals(url, update.getDownloadUrl());
             verify(github).getLatest("KKKKeybird", "ani-rss-openlist");
         }
     }
@@ -58,6 +53,29 @@ class Upstream333CompatibilityTest {
         assertFalse(NotificationUtil.NOTIFICATION_MAP.containsKey(NotificationTypeEnum.SYSTEM));
         assertEquals("该通知类型或插件已不受支持",
                 new NotificationController().testNotification(oldChannel).getMessage());
+    }
+
+    @Test
+    void legacyBuiltInNotificationSettingsStillLoadWithRegisteredHandlers() {
+        var shell = GsonStatic.fromJson("""
+                {"notificationType":"SHELL","shell":"example","aliveLimit":25}
+                """, NotificationConfig.class);
+        var move = GsonStatic.fromJson("""
+                {"notificationType":"FILE_MOVE","fileMoveTarget":"/library","fileMoveCopyModel":true}
+                """, NotificationConfig.class);
+        var upload = GsonStatic.fromJson("""
+                {"notificationType":"OPEN_LIST_UPLOAD","openListUploadHost":"https://openlist.example.test",
+                 "openListUploadPath":"/uploads"}
+                """, NotificationConfig.class);
+
+        assertEquals("example", shell.getShell());
+        assertEquals(25, shell.getAliveLimit());
+        assertEquals("/library", move.getFileMoveTarget());
+        assertTrue(move.getFileMoveCopyModel());
+        assertEquals("/uploads", upload.getOpenListUploadPath());
+        for (var config : List.of(shell, move, upload)) {
+            assertNotNull(NotificationUtil.NOTIFICATION_MAP.get(config.getNotificationType()));
+        }
     }
 
     @Test

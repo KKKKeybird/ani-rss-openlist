@@ -8,7 +8,6 @@ import ani.rss.entity.UpdateInfo;
 import ani.rss.util.basic.HttpReq;
 import ani.rss.util.other.ConfigUtil;
 import cn.hutool.core.comparator.VersionComparator;
-import cn.hutool.core.util.ReUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.http.Header;
 import cn.hutool.http.HttpRequest;
@@ -72,7 +71,6 @@ public class GithubService {
         UpdateInfo updateInfo = new UpdateInfo();
         updateInfo
                 .setUpdate(false)
-                .setAutoUpdate(false)
                 .setLatest("")
                 .setDownloadUrl("")
                 .setSha256("")
@@ -95,19 +93,10 @@ public class GithubService {
         String latest = release.getTagName().replaceFirst("^[Vv]", "");
         String latestVersion = latest.replaceFirst("-openlist(?:-r[1-9][0-9]*)?$", "");
 
-        /*
-        禁止非跨小版本的更新
-        取前两位版本号判断是允许自动更新
-        */
-        String reg = "^[Vv]?(\\d+\\.\\d+)";
-        boolean autoUpdate = ReUtil.get(reg, latestVersion, 1)
-                .equals(ReUtil.get(reg, currentVersion, 1));
-
         boolean update = VersionComparator.INSTANCE.compare(latestVersion, currentVersion) > 0;
 
         updateInfo
                 .setDate(release.getPublishedAt())
-                .setAutoUpdate(autoUpdate)
                 .setUpdate(false)
                 .setLatest(latest)
                 .setMarkdownBody(release.getBody());
