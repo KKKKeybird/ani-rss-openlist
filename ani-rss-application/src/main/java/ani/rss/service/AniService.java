@@ -1,5 +1,6 @@
 package ani.rss.service;
 
+import ani.rss.commons.BeanUtils;
 import ani.rss.commons.ExceptionUtils;
 import ani.rss.commons.FileUtils;
 import ani.rss.commons.PinyinUtils;
@@ -11,7 +12,6 @@ import ani.rss.entity.torrent.TorrentsInfo;
 import ani.rss.enums.AniSortTypeEnum;
 import ani.rss.task.RssTask;
 import ani.rss.util.other.*;
-import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.date.DatePattern;
 import cn.hutool.core.date.DateUtil;
@@ -118,15 +118,21 @@ public class AniService {
         if (first.isEmpty()) {
             throw new IllegalArgumentException("订阅不存在");
         }
+        Ani target = first.get();
+        Ani oldAni = ObjectUtil.clone(target);
+        File torrentDir = TorrentUtil.getTorrentDir(target);
+
+        BeanUtils.copyIgnoreNull(ani, target, Ani::getCurrentEpisodeNumber, Ani::getLastDownloadTime);
+
         HttpServletRequest request = Global.REQUEST.get();
 
         // 移动视频文件
         String move = request.getParameter("move");
         if (Boolean.parseBoolean(move)) {
-            Ani oldAni = ObjectUtil.clone(first.get());
+            Ani newAni = ObjectUtil.clone(target);
             ThreadUtil.execute(() -> {
                 String downloadPath = downloadService.getDownloadPath(oldAni);
-                String newDownloadPath = downloadService.getDownloadPath(ani);
+                String newDownloadPath = downloadService.getDownloadPath(newAni);
                 if (downloadPath.equals(newDownloadPath)) {
                     // 位置未发生改变
                     return;
@@ -155,11 +161,8 @@ public class AniService {
             });
         }
 
-        //  移动种子
-        File torrentDir = TorrentUtil.getTorrentDir(first.get());
-        String[] ignoreProperties = new String[]{"currentEpisodeNumber", "lastDownloadTime"};
-        BeanUtil.copyProperties(ani, first.get(), ignoreProperties);
-        File newTorrentDir = TorrentUtil.getTorrentDir(first.get());
+        // 移动种子
+        File newTorrentDir = TorrentUtil.getTorrentDir(target);
         if (!torrentDir.equals(newTorrentDir)) {
             FileUtil.mkdir(newTorrentDir);
             if (torrentDir.exists()) {
@@ -169,7 +172,7 @@ public class AniService {
         clearService.clearDir(torrentDir);
         AniUtil.sync();
 
-        log.info("修改订阅 {} {} {}", ani.getTitle(), ani.getUrl(), ani.getId());
+        log.info("修改订阅 {} {} {}", target.getTitle(), target.getUrl(), target.getId());
     }
 
     public void deleteAni(List<String> ids, Boolean deleteFiles) {
@@ -441,6 +444,7 @@ public class AniService {
                     .findFirst();
 
             if (first.isEmpty()) {
+                BeanUtils.fillDefaults(AniUtil.createAni(), ani);
                 String image = ani.getImage();
                 String cover = AniUtil.saveCover(image);
                 ani.setCover(cover)
@@ -459,8 +463,7 @@ public class AniService {
             String cover = AniUtil.saveCover(image);
             ani.setCover(cover);
 
-            String[] ignoreProperties = new String[]{"id", "currentEpisodeNumber", "lastDownloadTime"};
-            BeanUtil.copyProperties(ani, first.get(), ignoreProperties);
+            BeanUtils.copyIgnoreNull(ani, first.get(), Ani::getId, Ani::getCurrentEpisodeNumber, Ani::getLastDownloadTime);
         }
 
         AniUtil.sync();

@@ -21,6 +21,9 @@ spring:
 server:
   port: 7789
   address: 0.0.0.0
+  compression:
+    enabled: true
+    min-response-size: 2KB
   tomcat:
     threads:
       max: 100
@@ -35,8 +38,8 @@ springdoc:
 
 ani-rss:
   version: "@project.version@"
-  themes-source: "https://ani-rss-css.wushuo.top/themes.json"
-  plugins-source: "https://ani-rss-plugin-source.wushuo.top/plugins.json"
+  themes-source: "https://ani-rss-themes.wushuo.top/themes.json"
+  plugins-source: "https://ani-rss-plugins-sources.wushuo.top/plugins.json"
   sources:
     mikan:
       host: "https://mikanani.me"

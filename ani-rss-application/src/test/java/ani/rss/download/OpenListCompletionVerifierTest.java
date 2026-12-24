@@ -1,6 +1,6 @@
 package ani.rss.download;
 
-import ani.rss.entity.OpenListFileInfo;
+import ani.rss.openlist.OpenListFileInfo;
 import ani.rss.util.other.ConfigUtil;
 import ani.rss.openlist.OpenListUtil;
 import org.junit.jupiter.api.Test;

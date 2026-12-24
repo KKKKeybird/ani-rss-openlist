@@ -1,5 +1,6 @@
 package ani.rss.service;
 
+import ani.rss.commons.BeanUtils;
 import ani.rss.commons.FileUtils;
 import ani.rss.commons.MavenUtils;
 import ani.rss.config.DefaultConfigFactory;
@@ -12,8 +13,6 @@ import ani.rss.entity.web.ResultCode;
 import ani.rss.util.basic.HttpReq;
 import ani.rss.util.other.ConfigUtil;
 import ani.rss.util.other.TorrentUtil;
-import cn.hutool.core.bean.BeanUtil;
-import cn.hutool.core.bean.copier.CopyOptions;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.core.date.LocalDateTimeUtil;
 import cn.hutool.core.io.FileUtil;
@@ -74,18 +73,13 @@ public class ConfigService {
         Integer sleep = config.getRssSleepMinutes();
         String download = config.getDownloadToolType();
 
-        newConfig.setExpirationTime(null)
-                .setOutTradeNo(null).setTryOut(null).setJwtKey(null);
-
-        CopyOptions copyOptions = CopyOptions
-                .create()
-                .setIgnoreNullValue(true);
-
-        BeanUtil.copyProperties(
-                newConfig,
-                config,
-                copyOptions
-        );
+        // 保留服务端维护的字段和由专用接口保存的插件源。
+        BeanUtils.copyIgnoreNull(newConfig, config,
+                Config::getExpirationTime,
+                Config::getOutTradeNo,
+                Config::getTryOut,
+                Config::getJwtKey,
+                Config::getCustomPluginSources);
 
         String loginUsername = config.getLogin().getUsername();
         String loginPassword = config.getLogin().getPassword();

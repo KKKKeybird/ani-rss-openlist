@@ -5,15 +5,15 @@
     <parent>
         <groupId>ani.rss</groupId>
         <artifactId>ani-rss</artifactId>
-        <version>4.1.0</version>
+        <version>4.1.3</version>
     </parent>
 
     <artifactId>ani-rss-application</artifactId>
 
     <properties>
-        <openlist.version>1.0.3</openlist.version>
+        <openlist.version>1.0.4</openlist.version>
         <openlist.jar>ani-rss-plugin-openlist.jar</openlist.jar>
-        <openlist.sha256>944b9786c0710426d59477eafb8fc5f1f2d888370a11b494994de5e502475967</openlist.sha256>
+        <openlist.sha256>396a1c772d1adbdabf659c4035680741bb8f0cd367acd7e5668629b906c08734</openlist.sha256>
         <openlist.url>https://github.com/KKKKeybird/ani-rss-plugin-openlist/releases/download/v${openlist.version}/${openlist.jar}</openlist.url>
         <maven.compiler.source>${java.version}</maven.compiler.source>
         <maven.compiler.target>${java.version}</maven.compiler.target>
@@ -47,6 +47,10 @@
         <dependency>
             <groupId>com.dampcake</groupId>
             <artifactId>bencode</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.webauthn4j</groupId>
+            <artifactId>webauthn4j-core</artifactId>
         </dependency>
         <dependency>
             <groupId>org.eclipse.angus</groupId>
@@ -111,11 +115,13 @@
             <scope>test</scope>
         </dependency>
 
-        <!-- hutool -->
+        <!-- Caffeine 本地缓存 -->
         <dependency>
-            <groupId>cn.hutool</groupId>
-            <artifactId>hutool-cache</artifactId>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
         </dependency>
+
+        <!-- hutool -->
         <dependency>
             <groupId>cn.hutool</groupId>
             <artifactId>hutool-system</artifactId>
