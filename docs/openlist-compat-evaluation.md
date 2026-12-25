@@ -1,6 +1,6 @@
 # Ani-RSS 与 OpenList 的兼容路线评估
 
-当前基线为 ANI-RSS `v4.1.4`，OpenList 下载器已作为独立 JAR 发布。
+当前基线为 ANI-RSS `v4.1.5`，OpenList 下载器已作为独立 JAR 发布。
 
 ## 结论
 
