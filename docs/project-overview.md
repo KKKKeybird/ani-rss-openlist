@@ -1,6 +1,6 @@
 # 项目结构与下载流程
 
-当前基线为上游 `v4.1.5`。下载器代码在 [ani-rss-plugin-openlist](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，增强版通过官方 PluginService 加载。应用 POM 固定插件版本与 SHA-256，测试直接使用解包的发布类，生产包将完整插件 JAR 存入 `bundled/`。首次安装标记位于 `plugins/.openlist-initialized`，用户主动卸载后重启会尊重卸载结果。
+当前基线为上游 `v4.1.6`。下载器代码在 [ani-rss-plugin-openlist](https://github.com/KKKKeybird/ani-rss-plugin-openlist)，增强版通过官方 PluginService 加载。应用 POM 固定插件版本与 SHA-256，测试直接使用解包的发布类，生产包将完整插件 JAR 存入 `bundled/`。首次安装标记位于 `plugins/.openlist-initialized`，用户主动卸载后重启会尊重卸载结果。
 
 ## 模块
 
